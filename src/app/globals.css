@@ -1,0 +1,298 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-inter);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Graphite & Indigo semantic tokens */
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-subtle: var(--brand-subtle);
+
+  --color-priority-low: var(--priority-low);
+  --color-priority-medium: var(--priority-medium);
+  --color-priority-high: var(--priority-high);
+  --color-priority-urgent: var(--priority-urgent);
+
+  --color-status-new: var(--status-new-main);
+  --color-status-new-bg: var(--status-new-bg);
+  --color-status-new-border: var(--status-new-border);
+  --color-status-new-text: var(--status-new-text);
+
+  --color-status-progress: var(--status-progress-main);
+  --color-status-progress-bg: var(--status-progress-bg);
+  --color-status-progress-border: var(--status-progress-border);
+  --color-status-progress-text: var(--status-progress-text);
+
+  --color-status-blocked: var(--status-blocked-main);
+  --color-status-blocked-bg: var(--status-blocked-bg);
+  --color-status-blocked-border: var(--status-blocked-border);
+  --color-status-blocked-text: var(--status-blocked-text);
+
+  --color-status-completed: var(--status-completed-main);
+  --color-status-completed-bg: var(--status-completed-bg);
+  --color-status-completed-border: var(--status-completed-border);
+  --color-status-completed-text: var(--status-completed-text);
+
+  --color-status-discarded: var(--status-discarded-main);
+  --color-status-discarded-bg: var(--status-discarded-bg);
+  --color-status-discarded-border: var(--status-discarded-border);
+  --color-status-discarded-text: var(--status-discarded-text);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 999px;
+}
+
+:root {
+  --background: #F4F5F7;
+  --foreground: #252A34;
+
+  --surface: #FFFFFF;
+  --surface-secondary: #F8F9FB;
+  --surface-elevated: #FFFFFF;
+
+  --border: #E3E6EB;
+  --border-strong: #C9CED7;
+
+  --text-primary: #252A34;
+  --text-secondary: #697386;
+  --text-muted: #929BAA;
+
+  --brand: #536DFE;
+  --brand-hover: #4059E6;
+  --brand-pressed: #354BC5;
+  --brand-subtle: #EEF0FF;
+
+  --priority-low: #8290A3;
+  --priority-medium: #4778C7;
+  --priority-high: #C58B42;
+  --priority-urgent: #D45B61;
+
+  --status-new-main: #4778C7;
+  --status-new-bg: #EDF3FC;
+  --status-new-border: #D5E3F6;
+  --status-new-text: #315D9F;
+
+  --status-progress-main: #7566CC;
+  --status-progress-bg: #F0EEFA;
+  --status-progress-border: #DDD8F3;
+  --status-progress-text: #5A4DA9;
+
+  --status-blocked-main: #C58B42;
+  --status-blocked-bg: #FAF3E9;
+  --status-blocked-border: #EFDFC5;
+  --status-blocked-text: #936321;
+
+  --status-completed-main: #4C9974;
+  --status-completed-bg: #EAF4EF;
+  --status-completed-border: #D0E8D9;
+  --status-completed-text: #347453;
+
+  --status-discarded-main: #858B96;
+  --status-discarded-bg: #EFF0F2;
+  --status-discarded-border: #DDE0E5;
+  --status-discarded-text: #616875;
+
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--surface-secondary);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-secondary);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--brand-subtle);
+  --accent-foreground: var(--brand-pressed);
+  --destructive: var(--priority-urgent);
+  --input: var(--border);
+  --ring: var(--brand);
+
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--brand-subtle);
+  --sidebar-accent-foreground: var(--brand-pressed);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
+
+  --radius: 8px;
+}
+
+[data-theme="dark"] {
+  --background: #171B24;
+  --foreground: #EDF0F5;
+
+  --surface: #202633;
+  --surface-secondary: #252D3B;
+  --surface-elevated: #2B3443;
+
+  --border: #343E4F;
+  --border-strong: #495466;
+
+  --text-primary: #EDF0F5;
+  --text-secondary: #A5AFBE;
+  --text-muted: #7C8798;
+
+  --brand: #8191FF;
+  --brand-hover: #99A5FF;
+  --brand-pressed: #697BEE;
+  --brand-subtle: #2B3453;
+
+  --priority-low: #A0A9B6;
+  --priority-medium: #79A5EA;
+  --priority-high: #E2B36F;
+  --priority-urgent: #F08A91;
+
+  --status-new-main: #79A5EA;
+  --status-new-bg: #29384D;
+  --status-new-border: #405776;
+  --status-new-text: #A7C5F2;
+
+  --status-progress-main: #A397EB;
+  --status-progress-bg: #373250;
+  --status-progress-border: #514A76;
+  --status-progress-text: #C1B8FA;
+
+  --status-blocked-main: #E2B36F;
+  --status-blocked-bg: #493A2A;
+  --status-blocked-border: #715536;
+  --status-blocked-text: #F0C88E;
+
+  --status-completed-main: #75BD96;
+  --status-completed-bg: #293F35;
+  --status-completed-border: #3D614D;
+  --status-completed-text: #A0D9B7;
+
+  --status-discarded-main: #A0A9B6;
+  --status-discarded-bg: #333B48;
+  --status-discarded-border: #4B5666;
+  --status-discarded-text: #C1C8D1;
+
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand);
+  --primary-foreground: #171B24;
+  --secondary: var(--surface-secondary);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-secondary);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--brand-subtle);
+  --accent-foreground: var(--brand-hover);
+  --destructive: var(--priority-urgent);
+  --input: var(--border);
+  --ring: var(--brand);
+
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #171B24;
+  --sidebar-accent: var(--brand-subtle);
+  --sidebar-accent-foreground: var(--brand-hover);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .text-display {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .text-h1 {
+    font-size: 26px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .text-h2 {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .text-h3 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .text-body {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .text-body-strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .text-small {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .text-caption {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}

@@ -1,0 +1,151 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import type { TaskCriticality, TaskPriority, TaskStatus } from "@/lib/types";
+
+function nullable(value: FormDataEntryValue | null) {
+  const str = String(value ?? "").trim();
+  return str.length ? str : null;
+}
+
+export async function createTask(projectId: string, formData: FormData) {
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) {
+    throw new Error("El título de la tarea es obligatorio.");
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("No autenticado.");
+  }
+
+  const { error } = await supabase.from("tasks").insert({
+    project_id: projectId,
+    title,
+    description: nullable(formData.get("description")),
+    status: (formData.get("status") as TaskStatus) || "new",
+    priority: (formData.get("priority") as TaskPriority) || "medium",
+    criticality: (formData.get("criticality") as TaskCriticality) || "medium",
+    assignee_id: nullable(formData.get("assignee_id")),
+    author_id: user.id,
+    start_date: nullable(formData.get("start_date")),
+    due_date: nullable(formData.get("due_date")),
+    commitment_date: nullable(formData.get("commitment_date")),
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function updateTaskStatus(
+  taskId: string,
+  projectId: string,
+  status: TaskStatus
+) {
+  const supabase = await createClient();
+  const finished_at = status === "completed" ? new Date().toISOString() : null;
+
+  const { error } = await supabase
+    .from("tasks")
+    .update({ status, finished_at })
+    .eq("id", taskId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function updateTask(
+  taskId: string,
+  projectId: string,
+  formData: FormData
+) {
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) {
+    throw new Error("El título de la tarea es obligatorio.");
+  }
+
+  const supabase = await createClient();
+  const status = formData.get("status") as TaskStatus;
+
+  const { error } = await supabase
+    .from("tasks")
+    .update({
+      title,
+      description: nullable(formData.get("description")),
+      status,
+      priority: formData.get("priority") as TaskPriority,
+      criticality: formData.get("criticality") as TaskCriticality,
+      assignee_id: nullable(formData.get("assignee_id")),
+      start_date: nullable(formData.get("start_date")),
+      due_date: nullable(formData.get("due_date")),
+      commitment_date: nullable(formData.get("commitment_date")),
+      finished_at: status === "completed" ? new Date().toISOString() : null,
+    })
+    .eq("id", taskId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function deleteTask(taskId: string, projectId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function addTaskLink(
+  taskId: string,
+  projectId: string,
+  formData: FormData
+) {
+  const url = String(formData.get("url") ?? "").trim();
+  if (!url) {
+    throw new Error("La URL es obligatoria.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_links").insert({
+    task_id: taskId,
+    url,
+    label: nullable(formData.get("label")),
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function removeTaskLink(
+  linkId: string,
+  projectId: string
+) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_links").delete().eq("id", linkId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}

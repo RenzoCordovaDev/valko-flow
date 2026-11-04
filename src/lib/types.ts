@@ -1,0 +1,96 @@
+export const TASK_STATUSES = [
+  "new",
+  "in_progress",
+  "blocked",
+  "completed",
+  "discarded",
+] as const;
+
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const;
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+export const TASK_CRITICALITIES = ["low", "medium", "high", "critical"] as const;
+
+export type TaskCriticality = (typeof TASK_CRITICALITIES)[number];
+
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  new: "Nuevo",
+  in_progress: "En proceso",
+  blocked: "Bloqueado",
+  completed: "Finalizado",
+  discarded: "Descartado",
+};
+
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+  low: "Baja",
+  medium: "Media",
+  high: "Alta",
+  urgent: "Urgente",
+};
+
+export const CRITICALITY_LABELS: Record<TaskCriticality, string> = {
+  low: "Baja",
+  medium: "Media",
+  high: "Alta",
+  critical: "Crítica",
+};
+
+export interface Profile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  avatar_url: string | null;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskLink {
+  id: string;
+  task_id: string;
+  url: string;
+  label: string | null;
+}
+
+export interface Task {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  criticality: TaskCriticality;
+  assignee_id: string | null;
+  author_id: string | null;
+  start_date: string | null;
+  due_date: string | null;
+  commitment_date: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskWithRelations extends Task {
+  assignee: Profile | null;
+  author: Profile | null;
+  task_links: TaskLink[];
+}
+
+export interface TaskHistoryEntry {
+  id: string;
+  task_id: string;
+  changed_by: string | null;
+  field_changed: string;
+  old_value: string | null;
+  new_value: string | null;
+  changed_at: string;
+}
