@@ -14,6 +14,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      notes: {
+        Row: {
+          content: string
+          converted_task_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          project_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          converted_task_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          project_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          converted_task_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          project_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_converted_task_id_fkey"
+            columns: ["converted_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

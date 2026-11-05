@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, FolderKanban, LayoutGrid, List, Plus, Search } from "lucide-react";
+import { Clock, FolderKanban, LayoutGrid, List, NotebookPen, Plus, Search } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { NewProjectDialog } from "@/components/new-project-dialog";
+import { QuickNoteDialog } from "@/components/quick-note-dialog";
 import { createClient } from "@/lib/supabase/client";
 import { resolveProjectVisual } from "@/lib/project-visuals";
 import { readRecentProjects } from "@/components/track-project-visit";
@@ -45,6 +46,7 @@ export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [projects, setProjects] = useState<ProjectHit[] | null>(null);
   const loading = open && projects === null;
@@ -136,6 +138,14 @@ export function CommandPalette() {
                     setCreateOpen(true);
                   }}
                 />
+                <CommandItem
+                  icon={NotebookPen}
+                  label="Nueva nota"
+                  onSelect={() => {
+                    setOpen(false);
+                    setNoteOpen(true);
+                  }}
+                />
                 <CommandItem icon={FolderKanban} label="Ir a Proyectos" onSelect={() => go("/projects")} />
                 <CommandItem icon={LayoutGrid} label="Vista de tablero" onSelect={() => goView("board")} />
                 <CommandItem icon={List} label="Vista de lista" onSelect={() => goView("list")} />
@@ -194,6 +204,7 @@ export function CommandPalette() {
       </Dialog>
 
       <NewProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <QuickNoteDialog open={noteOpen} onOpenChange={setNoteOpen} />
     </>
   );
 }

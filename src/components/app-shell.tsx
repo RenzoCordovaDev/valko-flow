@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, LayoutGrid, ListChecks, Settings } from "lucide-react";
+import { BarChart3, LayoutGrid, ListChecks, Settings, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationsButton } from "@/components/notifications-button";
@@ -23,7 +23,10 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
 
-const NAV_ITEMS = [{ href: "/projects", label: "Proyectos", icon: LayoutGrid }];
+const NAV_ITEMS = [
+  { href: "/projects", label: "Proyectos", icon: LayoutGrid },
+  { href: "/tools", label: "Herramientas", icon: Wrench },
+];
 
 const SOON_ITEMS = [
   { label: "Tareas (próximamente)", icon: ListChecks },

@@ -130,6 +130,19 @@ export interface TaskWithRelations extends Task {
   task_links: TaskLink[];
 }
 
+// Nota rápida: captura de texto libre, privada de quien la crea. Nace
+// aislada (project_id null) y opcionalmente se asocia a un proyecto y/o
+// se convierte en una tarea (converted_task_id), sin perder el original.
+export interface Note {
+  id: string;
+  content: string;
+  project_id: string | null;
+  converted_task_id: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface TaskHistoryEntry {
   id: string;
   task_id: string;
