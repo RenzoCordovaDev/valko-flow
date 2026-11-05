@@ -142,6 +142,7 @@ export function ProjectCard({
     <div
       ref={dragRef}
       style={dragStyle}
+      {...dragHandleProps}
       role="link"
       tabIndex={0}
       onClick={go}
@@ -149,7 +150,7 @@ export function ProjectCard({
         if (e.key === "Enter") go();
       }}
       className={cn(
-        "group flex cursor-pointer flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
+        "group flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
         isDragging && "z-10 scale-[1.03] rotate-1 opacity-80 shadow-2xl",
         pending && "opacity-60"
       )}
@@ -167,8 +168,8 @@ export function ProjectCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <StatusBadge status={project.status} className="mr-1" />
+        <div className="flex shrink-0 items-center gap-2">
+          <StatusBadge status={project.status} variant="dot" />
 
           <button
             type="button"
@@ -209,7 +210,7 @@ export function ProjectCard({
               <DropdownMenuSeparator />
               {PROJECT_STATUS_OPTIONS.map((status) => (
                 <DropdownMenuItem key={status} onClick={() => handleStatusChange(status)}>
-                  <StatusBadge status={status} className="pointer-events-none" />
+                  <StatusBadge status={status} variant="dot" className="pointer-events-none" />
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
@@ -223,25 +224,6 @@ export function ProjectCard({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {dragHandleProps && (
-            <button
-              type="button"
-              {...dragHandleProps}
-              onClick={(e) => e.stopPropagation()}
-              aria-label="Arrastrar para reordenar"
-              className="cursor-grab touch-none rounded-md p-1 text-text-muted opacity-0 transition-opacity hover:bg-surface-secondary group-hover:opacity-100 active:cursor-grabbing"
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="5" cy="3" r="1.3" fill="currentColor" />
-                <circle cx="11" cy="3" r="1.3" fill="currentColor" />
-                <circle cx="5" cy="8" r="1.3" fill="currentColor" />
-                <circle cx="11" cy="8" r="1.3" fill="currentColor" />
-                <circle cx="5" cy="13" r="1.3" fill="currentColor" />
-                <circle cx="11" cy="13" r="1.3" fill="currentColor" />
-              </svg>
-            </button>
-          )}
         </div>
       </div>
 
@@ -275,7 +257,7 @@ export function ProjectCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border pt-3 text-caption text-text-muted">
+      <div className="mt-auto flex items-center justify-between border-t border-border pt-3 text-caption text-text-muted">
         <span className="flex items-center gap-1">
           <Clock className="size-3.5" />
           {mounted ? `Actualizado ${activityLabel}` : `Actualizado el ${activityLabel}`}
@@ -296,7 +278,7 @@ export function ProjectCard({
 // fija, así que se renderiza real desde el primer frame.
 export function ProjectCardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
+    <div className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Skeleton className="size-11 shrink-0 rounded-xl" />
@@ -305,7 +287,10 @@ export function ProjectCardSkeleton() {
             <Skeleton className="h-3 w-24" />
           </div>
         </div>
-        <Skeleton className="h-[22px] w-20 shrink-0 rounded-full" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Skeleton className="size-1.5 rounded-full" />
+          <Skeleton className="h-3 w-14" />
+        </div>
       </div>
 
       <div className="flex items-center justify-between border-t border-border pt-3">
@@ -323,7 +308,7 @@ export function ProjectCardSkeleton() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border pt-3">
+      <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
         <Skeleton className="h-3 w-28" />
         <span className="text-caption font-medium text-text-muted">Abrir proyecto →</span>
       </div>

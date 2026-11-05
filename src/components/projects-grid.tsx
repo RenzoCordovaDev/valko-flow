@@ -85,6 +85,7 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
   }
   const [, startTransition] = useTransition();
 
+  const hasQuery = search.trim().length > 0;
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return items;
@@ -124,7 +125,7 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
         />
       </div>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && hasQuery ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-16 text-center">
           <p className="text-body-strong text-text-primary">Sin resultados</p>
           <p className="text-small text-text-muted">
@@ -154,17 +155,12 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
               <p className="text-small font-medium text-text-secondary">Todos los proyectos</p>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <SortableGroup
-                id="unpinned-projects"
-                items={unpinned}
-                onReorder={(ids) => persistReorder(ids, "unpinned")}
-              />
-              {!search && (
+              {!hasQuery && (
                 <NewProjectDialog
                   trigger={
                     <button
                       type="button"
-                      className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface-secondary/50 p-5 text-center transition-colors hover:border-brand hover:bg-brand-subtle/40"
+                      className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface-secondary/50 p-5 text-center transition-colors hover:border-brand hover:bg-brand-subtle/40"
                     >
                       <div className="flex size-14 items-center justify-center rounded-full bg-brand-subtle text-brand">
                         <FolderPlus className="size-6" />
@@ -184,6 +180,11 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
                   }
                 />
               )}
+              <SortableGroup
+                id="unpinned-projects"
+                items={unpinned}
+                onReorder={(ids) => persistReorder(ids, "unpinned")}
+              />
             </div>
           </div>
         </>

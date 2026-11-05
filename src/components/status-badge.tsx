@@ -13,13 +13,38 @@ const STATUS_CLASSES: Record<TaskStatus, string> = {
     "bg-status-discarded-bg border-status-discarded-border text-status-discarded-text",
 };
 
+const STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
+  new: "bg-status-new-text",
+  in_progress: "bg-status-progress-text",
+  blocked: "bg-status-blocked-text",
+  completed: "bg-status-completed-text",
+  discarded: "bg-status-discarded-text",
+};
+
 export function StatusBadge({
   status,
+  variant = "pill",
   className,
 }: {
   status: TaskStatus;
+  // "pill": fondo y borde de color (tablero de tareas). "dot": solo un
+  // punto de color, para vistas con muchos badges juntos (tarjetas de
+  // proyecto, menús) donde el fondo de color satura la lectura.
+  variant?: "pill" | "dot";
   className?: string;
 }) {
+  if (variant === "dot") {
+    return (
+      <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary", className)}>
+        <span
+          className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT_CLASSES[status])}
+          aria-hidden="true"
+        />
+        {STATUS_LABELS[status]}
+      </span>
+    );
+  }
+
   return (
     <span
       className={cn(
