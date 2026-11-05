@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { STATUS_LABELS, type TaskStatus } from "@/lib/types";
+import { STATUS_ACCENT_BG } from "@/lib/status-colors";
 
 const STATUS_CLASSES: Record<TaskStatus, string> = {
   new: "bg-status-new-bg border-status-new-border text-status-new-text",
@@ -11,14 +12,6 @@ const STATUS_CLASSES: Record<TaskStatus, string> = {
     "bg-status-completed-bg border-status-completed-border text-status-completed-text",
   discarded:
     "bg-status-discarded-bg border-status-discarded-border text-status-discarded-text",
-};
-
-const STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
-  new: "bg-status-new-text",
-  in_progress: "bg-status-progress-text",
-  blocked: "bg-status-blocked-text",
-  completed: "bg-status-completed-text",
-  discarded: "bg-status-discarded-text",
 };
 
 export function StatusBadge({
@@ -43,7 +36,7 @@ export function StatusBadge({
     return (
       <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary", className)}>
         <span
-          className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT_CLASSES[status])}
+          className={cn("size-1.5 shrink-0 rounded-full", STATUS_ACCENT_BG[status])}
           aria-hidden="true"
         />
         {text}

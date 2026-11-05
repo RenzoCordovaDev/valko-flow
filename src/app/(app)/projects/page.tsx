@@ -1,12 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ProjectsGrid } from "@/components/projects-grid";
 import type { ProjectCardData } from "@/components/project-card";
-import {
-  CLOSED_TASK_STATUSES,
-  TASK_STATUSES,
-  type StatusLabels,
-  type TaskStatus,
-} from "@/lib/types";
+import { CLOSED_TASK_STATUSES, type StatusLabels, type TaskStatus } from "@/lib/types";
 
 export default async function ProjectsPage() {
   const supabase = await createClient();
@@ -33,22 +28,22 @@ export default async function ProjectsPage() {
       project.updated_at
     );
 
-    const statusCounts = Object.fromEntries(
-      TASK_STATUSES.map((status) => [
-        status,
-        taskRows.filter((t) => t.status === status).length,
-      ])
-    ) as Record<TaskStatus, number>;
+    const completedCount = taskRows.filter((t) => t.status === "completed").length;
+    const discardedCount = taskRows.filter((t) => t.status === "discarded").length;
+    // Progreso = finalizadas / elegibles, donde elegibles excluye las
+    // descartadas (no cuentan ni a favor ni en contra del avance).
+    const eligibleCount = taskRows.length - discardedCount;
+    const progress = eligibleCount > 0 ? Math.round((completedCount / eligibleCount) * 100) : 0;
 
     return {
       ...rest,
       status_labels: (status_labels ?? {}) as StatusLabels,
       taskCount: taskRows.length,
       pendingCount: taskRows.filter((t) => !CLOSED_TASK_STATUSES.includes(t.status)).length,
-      completedCount: taskRows.filter((t) => t.status === "completed").length,
+      completedCount,
       memberCount: memberRows.length,
       lastActivityAt: lastTaskActivity,
-      statusCounts,
+      progress,
     };
   });
 

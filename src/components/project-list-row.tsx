@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Archive,
   ChevronRight,
@@ -12,7 +11,6 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
 import { StatusBadge } from "@/components/status-badge";
 import {
   DropdownMenu,
@@ -23,91 +21,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EditProjectDialog } from "@/components/edit-project-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useProjectActions } from "@/hooks/use-project-actions";
 import { resolveProjectVisual } from "@/lib/project-visuals";
-import { deleteProject, duplicateProject, setProjectArchived, toggleProjectPin, updateProjectStatus } from "@/lib/actions/projects";
-import { PROJECT_STATUS_OPTIONS, resolveStatusLabels } from "@/lib/types";
+import { PROJECT_STATUS_OPTIONS } from "@/lib/types";
 import { cn } from "cn";
 import type { ProjectCardData } from "@/components/project-card";
 
 export function ProjectListRow({ project }: { project: ProjectCardData }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { pending, statusLabels, go, togglePin, changeStatus, duplicate, archive, remove } =
+    useProjectActions(project);
   const [editOpen, setEditOpen] = useState(false);
-  const { Icon, tint, text, solid } = resolveProjectVisual(project);
-  const statusLabels = resolveStatusLabels(project.status_labels);
-  const progress =
-    project.taskCount > 0 ? Math.round((project.completedCount / project.taskCount) * 100) : 0;
-
-  function go() {
-    router.push(`/projects/${project.id}`);
-  }
-
-  function handleTogglePin(e: React.MouseEvent) {
-    e.stopPropagation();
-    startTransition(async () => {
-      try {
-        await toggleProjectPin(project.id, !project.is_pinned);
-      } catch {
-        toast.error("No se pudo actualizar el anclado.");
-      }
-    });
-  }
-
-  function handleStatusChange(status: (typeof PROJECT_STATUS_OPTIONS)[number]) {
-    startTransition(async () => {
-      try {
-        await updateProjectStatus(project.id, status);
-        toast.success(`"${project.name}" ahora está en ${statusLabels[status]}.`);
-      } catch {
-        toast.error("No se pudo cambiar el estado.");
-      }
-    });
-  }
-
-  function handleDuplicate() {
-    startTransition(async () => {
-      try {
-        await duplicateProject(project.id);
-        toast.success(`Se duplicó "${project.name}".`);
-      } catch {
-        toast.error("No se pudo duplicar el proyecto.");
-      }
-    });
-  }
-
-  function handleArchive() {
-    startTransition(async () => {
-      try {
-        await setProjectArchived(project.id, true);
-        toast.success(`"${project.name}" se archivó.`);
-      } catch {
-        toast.error("No se pudo archivar el proyecto.");
-      }
-    });
-  }
-
-  function handleDelete() {
-    if (!confirm(`¿Eliminar "${project.name}"? Esta acción no se puede deshacer.`)) return;
-    startTransition(async () => {
-      try {
-        await deleteProject(project.id);
-        toast.success("Proyecto eliminado.");
-      } catch {
-        toast.error("No se pudo eliminar el proyecto.");
-      }
-    });
-  }
+  const { Icon, tint, text } = resolveProjectVisual(project);
 
   return (
     <div
       role="link"
       tabIndex={0}
-      onClick={go}
+      onClick={() => go()}
       onKeyDown={(e) => {
         if (e.key === "Enter") go();
       }}
       className={cn(
-        "group flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 shadow-sm transition-all hover:border-brand/40 hover:shadow-md sm:gap-4",
+        "group flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 shadow-sm transition-all duration-200 motion-reduce:transition-none hover:border-brand/40 hover:shadow-md sm:gap-4",
         pending && "opacity-60"
       )}
     >
@@ -130,10 +65,22 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
       />
 
       <div className="hidden w-24 shrink-0 items-center gap-2 lg:flex">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-secondary">
-          <div className={cn("h-full rounded-full", solid)} style={{ width: `${progress}%` }} />
+        <div
+          role="progressbar"
+          aria-label="Progreso del proyecto"
+          aria-valuenow={project.progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-secondary"
+        >
+          <div
+            className="h-full rounded-full bg-brand transition-[width] duration-300 motion-reduce:transition-none"
+            style={{ width: `${project.progress}%` }}
+          />
         </div>
-        <span className="w-8 shrink-0 text-right text-caption text-text-muted">{progress}%</span>
+        <span className="w-8 shrink-0 text-right text-caption text-text-muted">
+          {project.progress}%
+        </span>
       </div>
 
       <span className="hidden shrink-0 items-center gap-1 text-caption text-text-muted sm:flex">
@@ -149,12 +96,14 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
         <button
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={handleTogglePin}
+          onClick={togglePin}
           aria-label={project.is_pinned ? "Desanclar proyecto" : "Anclar proyecto"}
           aria-pressed={project.is_pinned}
           className={cn(
-            "rounded-md p-1 transition-colors hover:bg-surface-secondary",
-            project.is_pinned ? "text-brand" : "text-text-muted hover:text-text-primary"
+            "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
+            project.is_pinned
+              ? "bg-brand-subtle text-brand"
+              : "text-text-muted hover:bg-surface-secondary hover:text-text-primary"
           )}
         >
           <Pin className={cn("size-3.5", project.is_pinned && "fill-current")} />
@@ -164,7 +113,7 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
           <DropdownMenuTrigger
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary"
+            className="flex size-7 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
             aria-label="Opciones del proyecto"
           >
             <MoreVertical className="size-3.5" />
@@ -174,17 +123,17 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
               <Pencil className="size-3.5" />
               Editar
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleTogglePin}>
+            <DropdownMenuItem onClick={() => togglePin()}>
               <Pin className="size-3.5" />
               {project.is_pinned ? "Desanclar" : "Anclar"}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleDuplicate}>
+            <DropdownMenuItem onClick={duplicate}>
               <Copy className="size-3.5" />
               Duplicar
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {PROJECT_STATUS_OPTIONS.map((status) => (
-              <DropdownMenuItem key={status} onClick={() => handleStatusChange(status)}>
+              <DropdownMenuItem key={status} onClick={() => changeStatus(status)}>
                 <StatusBadge
                   status={status}
                   label={statusLabels[status]}
@@ -194,11 +143,11 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleArchive}>
+            <DropdownMenuItem onClick={archive}>
               <Archive className="size-3.5" />
               Archivar
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+            <DropdownMenuItem variant="destructive" onClick={remove}>
               <Trash2 className="size-3.5" />
               Eliminar
             </DropdownMenuItem>

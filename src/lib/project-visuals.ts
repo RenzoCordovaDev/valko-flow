@@ -28,9 +28,10 @@ export const PROJECT_ICONS = {
 export type ProjectIconKey = keyof typeof PROJECT_ICONS;
 export const PROJECT_ICON_KEYS = Object.keys(PROJECT_ICONS) as ProjectIconKey[];
 
-// `solid` es para el selector de color (una muestra llena) y la barra de
-// progreso; `tint`+`text` son el fondo claro y el color del ícono en la
-// tarjeta, para que combine con el resto del sistema de diseño.
+// `solid` es para el selector de color (una muestra llena); `tint`+`text`
+// son el fondo claro y el color del ícono en la tarjeta. La barra de
+// progreso NO usa `solid`: siempre es Brand, para no confundir avance
+// con los colores semánticos de estado que `solid` puede tomar.
 export const PROJECT_COLORS = {
   indigo: { solid: "bg-brand", tint: "bg-brand-subtle", text: "text-brand" },
   blue: { solid: "bg-status-new", tint: "bg-status-new-bg", text: "text-status-new" },
