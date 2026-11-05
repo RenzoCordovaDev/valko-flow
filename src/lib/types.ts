@@ -49,10 +49,24 @@ export interface Project {
   id: string;
   name: string;
   description: string | null;
+  icon: string | null;
+  color: string | null;
+  is_pinned: boolean;
+  position: number;
+  status: TaskStatus;
   created_by: string | null;
   created_at: string;
   updated_at: string;
 }
+
+// Estados que se pueden asignar manualmente a un proyecto desde su menú de
+// opciones (se deja fuera "discarded": no se pidió para proyectos).
+export const PROJECT_STATUS_OPTIONS: TaskStatus[] = [
+  "new",
+  "in_progress",
+  "blocked",
+  "completed",
+];
 
 export interface TaskLink {
   id: string;

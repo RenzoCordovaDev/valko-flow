@@ -2,6 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { randomProjectVisual } from "@/lib/project-visuals";
+import type { TaskStatus } from "@/lib/types";
+
+function nullable(value: FormDataEntryValue | null) {
+  const str = String(value ?? "").trim();
+  return str.length ? str : null;
+}
 
 export async function createProject(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -20,9 +27,31 @@ export async function createProject(formData: FormData) {
     throw new Error("No autenticado.");
   }
 
+  // Si el usuario no eligió ícono/color, se sortean una sola vez aquí y
+  // quedan guardados (no se vuelven a recalcular en cada carga).
+  const random = randomProjectVisual();
+  const icon = nullable(formData.get("icon")) ?? random.iconKey;
+  const color = nullable(formData.get("color")) ?? random.colorKey;
+  const isPinned = formData.get("is_pinned") === "on";
+
+  const { data: lastPosition } = await supabase
+    .from("projects")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from("projects")
-    .insert({ name, description: description || null, created_by: user.id })
+    .insert({
+      name,
+      description: description || null,
+      created_by: user.id,
+      icon,
+      color,
+      is_pinned: isPinned,
+      position: (lastPosition?.position ?? -1) + 1,
+    })
     .select("id")
     .single();
 
@@ -42,10 +71,20 @@ export async function updateProject(projectId: string, formData: FormData) {
     throw new Error("El nombre del proyecto es obligatorio.");
   }
 
+  const icon = nullable(formData.get("icon"));
+  const color = nullable(formData.get("color"));
+  const isPinned = formData.get("is_pinned") === "on";
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("projects")
-    .update({ name, description: description || null })
+    .update({
+      name,
+      description: description || null,
+      icon,
+      color,
+      is_pinned: isPinned,
+    })
     .eq("id", projectId);
 
   if (error) {
@@ -59,6 +98,52 @@ export async function updateProject(projectId: string, formData: FormData) {
 export async function deleteProject(projectId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("projects").delete().eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+}
+
+export async function updateProjectStatus(projectId: string, status: TaskStatus) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update({ status })
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+}
+
+export async function toggleProjectPin(projectId: string, pinned: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update({ is_pinned: pinned })
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+}
+
+export async function reorderProjects(orderedIds: string[]) {
+  const supabase = await createClient();
+  const { error } = await Promise.all(
+    orderedIds.map((id, index) =>
+      supabase.from("projects").update({ position: index }).eq("id", id)
+    )
+  ).then((results) => {
+    const failed = results.find((r) => r.error);
+    return { error: failed?.error ?? null };
+  });
 
   if (error) {
     throw new Error(error.message);
