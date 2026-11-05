@@ -50,6 +50,10 @@
   --color-brand-pressed: var(--brand-pressed);
   --color-brand-subtle: var(--brand-subtle);
 
+  --color-rail-bg: var(--rail-bg);
+  --color-rail-icon: var(--rail-icon);
+  --color-rail-icon-active: var(--rail-icon-active);
+
   --color-priority-low: var(--priority-low);
   --color-priority-medium: var(--priority-medium);
   --color-priority-high: var(--priority-high);
@@ -107,6 +111,11 @@
   --brand-hover: #4059E6;
   --brand-pressed: #354BC5;
   --brand-subtle: #EEF0FF;
+
+  /* Riel de navegación: siempre oscuro, independiente del tema claro/oscuro */
+  --rail-bg: #171A2B;
+  --rail-icon: rgba(237, 240, 245, 0.5);
+  --rail-icon-active: #FFFFFF;
 
   --priority-low: #8290A3;
   --priority-medium: #4778C7;

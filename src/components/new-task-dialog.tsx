@@ -13,14 +13,18 @@ import {
 } from "@/components/ui/dialog";
 import { TaskFormFields } from "@/components/task-form-fields";
 import { createTask } from "@/lib/actions/tasks";
-import type { Profile } from "@/lib/types";
+import type { Profile, TaskStatus } from "@/lib/types";
 
 export function NewTaskDialog({
   projectId,
   profiles,
+  defaultStatus,
+  trigger,
 }: {
   projectId: string;
   profiles: Profile[];
+  defaultStatus?: TaskStatus;
+  trigger?: React.ReactElement;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,17 +44,26 @@ export function NewTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
-        <Plus className="size-4" />
-        Nueva tarea
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          trigger ?? (
+            <Button>
+              <Plus className="size-4" />
+              Nueva tarea
+            </Button>
+          )
+        }
+      />
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <form action={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Nueva tarea</DialogTitle>
           </DialogHeader>
           <div className="py-4">
-            <TaskFormFields profiles={profiles} />
+            <TaskFormFields
+              profiles={profiles}
+              defaultValues={defaultStatus ? { status: defaultStatus } : undefined}
+            />
             {error && <p className="mt-2 text-small text-priority-urgent">{error}</p>}
           </div>
           <DialogFooter>

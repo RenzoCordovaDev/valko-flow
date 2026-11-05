@@ -30,8 +30,8 @@ export default async function ProjectDetailPage({
   }
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-col gap-1 border-b border-border bg-surface px-6 py-5 sm:px-8">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-col gap-1 px-6 pb-2 sm:px-8">
         <Link
           href="/projects"
           className="flex w-fit items-center gap-1.5 text-small text-text-secondary hover:text-text-primary"

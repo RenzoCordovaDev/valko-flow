@@ -2,13 +2,25 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutGrid, LogOut } from "lucide-react";
+import { BarChart3, LayoutGrid, ListChecks, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationsButton } from "@/components/notifications-button";
+import { UserMenu } from "@/components/user-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "cn";
 
 const NAV_ITEMS = [{ href: "/projects", label: "Proyectos", icon: LayoutGrid }];
+
+const SOON_ITEMS = [
+  { label: "Tareas (próximamente)", icon: ListChecks },
+  { label: "Analítica (próximamente)", icon: BarChart3 },
+  { label: "Configuración (próximamente)", icon: Settings },
+];
 
 export function AppShell({
   children,
@@ -28,42 +40,78 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface sm:flex">
-        <div className="flex h-16 items-center border-b border-border px-5">
-          <span className="text-h3 text-text-primary">Valko Flow</span>
-        </div>
-        <nav className="flex flex-col gap-1 p-3">
+    <div className="flex h-screen overflow-hidden bg-background">
+      <aside className="hidden w-[72px] shrink-0 flex-col items-center gap-1 bg-rail-bg py-4 sm:flex">
+        <Link
+          href="/projects"
+          className="mb-4 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-pressed text-base font-bold text-white shadow-lg shadow-brand/30"
+        >
+          V
+        </Link>
+
+        <nav className="flex flex-col items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-body text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary",
-                  active && "bg-brand-subtle text-brand-pressed hover:bg-brand-subtle hover:text-brand-pressed"
-                )}
-              >
-                <item.icon className="size-4" />
-                {item.label}
-              </Link>
+              <Tooltip key={item.href}>
+                <TooltipTrigger
+                  render={
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "flex size-10 items-center justify-center rounded-xl text-rail-icon transition-colors hover:bg-white/10 hover:text-rail-icon-active",
+                        active && "bg-brand text-rail-icon-active hover:bg-brand"
+                      )}
+                    />
+                  }
+                >
+                  <item.icon className="size-5" />
+                </TooltipTrigger>
+                <TooltipContent side="right">{item.label}</TooltipContent>
+              </Tooltip>
             );
           })}
+
+          {SOON_ITEMS.map((item) => (
+            <Tooltip key={item.label}>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    disabled
+                    className="flex size-10 cursor-not-allowed items-center justify-center rounded-xl text-rail-icon/40"
+                  />
+                }
+              >
+                <item.icon className="size-5" />
+              </TooltipTrigger>
+              <TooltipContent side="right">{item.label}</TooltipContent>
+            </Tooltip>
+          ))}
         </nav>
+
+        <div className="flex-1" />
+
+        <UserMenu userLabel={userLabel} onSignOut={handleSignOut} />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-6">
-          <span className="text-body-strong text-text-primary">{userLabel}</span>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="ghost" size="icon" aria-label="Cerrar sesión" onClick={handleSignOut}>
-              <LogOut className="size-4" />
-            </Button>
-          </div>
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden bg-background"
+        >
+          <div className="absolute -top-24 -right-16 size-96 rounded-full bg-brand/20 blur-3xl" />
+          <div className="absolute top-1/3 -left-24 size-80 rounded-full bg-status-progress/15 blur-3xl" />
+          <div className="absolute bottom-0 right-1/3 size-72 rounded-full bg-status-completed/15 blur-3xl" />
+        </div>
+
+        <header className="relative z-10 flex h-16 shrink-0 items-center justify-end gap-2 px-6">
+          <ThemeToggle />
+          <NotificationsButton />
         </header>
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="relative z-10 min-h-0 flex-1 overflow-y-auto">
+          {children}
+        </main>
       </div>
     </div>
   );

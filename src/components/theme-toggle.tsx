@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { cn } from "cn";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -14,20 +14,34 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return <Button variant="ghost" size="icon" aria-label="Cambiar tema" />;
-  }
-
-  const isDark = resolvedTheme === "dark";
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={isDark ? "Activar tema claro" : "Activar tema oscuro"}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-    >
-      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-    </Button>
+    <div className="flex items-center gap-0.5 rounded-full border border-border bg-surface p-0.5">
+      <button
+        type="button"
+        aria-label="Activar tema claro"
+        aria-pressed={mounted && !isDark}
+        onClick={() => setTheme("light")}
+        className={cn(
+          "flex size-7 items-center justify-center rounded-full text-text-muted transition-colors",
+          mounted && !isDark && "bg-brand-subtle text-brand-pressed"
+        )}
+      >
+        <Sun className="size-3.5" />
+      </button>
+      <button
+        type="button"
+        aria-label="Activar tema oscuro"
+        aria-pressed={isDark}
+        onClick={() => setTheme("dark")}
+        className={cn(
+          "flex size-7 items-center justify-center rounded-full text-text-muted transition-colors",
+          isDark && "bg-brand-subtle text-brand-pressed"
+        )}
+      >
+        <Moon className="size-3.5" />
+      </button>
+    </div>
   );
 }
