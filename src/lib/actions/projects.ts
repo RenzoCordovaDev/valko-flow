@@ -134,6 +134,65 @@ export async function toggleProjectPin(projectId: string, pinned: boolean) {
   revalidatePath("/projects");
 }
 
+export async function duplicateProject(projectId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("No autenticado.");
+  }
+
+  const { data: original, error: fetchError } = await supabase
+    .from("projects")
+    .select("name, description, icon, color")
+    .eq("id", projectId)
+    .single();
+
+  if (fetchError || !original) {
+    throw new Error(fetchError?.message ?? "Proyecto no encontrado.");
+  }
+
+  const { data: lastPosition } = await supabase
+    .from("projects")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  // Duplica solo los datos propios del proyecto (no sus tareas): es una
+  // copia para empezar de nuevo, no un clon completo del trabajo hecho.
+  const { error } = await supabase.from("projects").insert({
+    name: `${original.name} (copia)`,
+    description: original.description,
+    icon: original.icon,
+    color: original.color,
+    created_by: user.id,
+    position: (lastPosition?.position ?? -1) + 1,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+}
+
+export async function setProjectArchived(projectId: string, archived: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update({ is_archived: archived })
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+}
+
 export async function reorderProjects(orderedIds: string[]) {
   const supabase = await createClient();
   const { error } = await Promise.all(

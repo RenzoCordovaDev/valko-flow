@@ -294,6 +294,7 @@ export function TaskBoard({
 
         <TabsContent value="kanban" className="mt-5 min-h-0">
           <DndContext
+            id="kanban-board"
             sensors={sensors}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}

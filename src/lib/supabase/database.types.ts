@@ -46,6 +46,7 @@ export type Database = {
           description: string | null
           icon: string | null
           id: string
+          is_archived: boolean
           is_pinned: boolean
           name: string
           position: number
@@ -59,6 +60,7 @@ export type Database = {
           description?: string | null
           icon?: string | null
           id?: string
+          is_archived?: boolean
           is_pinned?: boolean
           name: string
           position?: number
@@ -72,6 +74,7 @@ export type Database = {
           description?: string | null
           icon?: string | null
           id?: string
+          is_archived?: boolean
           is_pinned?: boolean
           name?: string
           position?: number

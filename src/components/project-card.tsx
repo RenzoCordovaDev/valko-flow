@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 import {
-  CalendarDays,
-  ChevronRight,
+  Archive,
+  ArrowRight,
+  Clock,
+  Copy,
   MoreVertical,
   Pencil,
   Pin,
   Trash2,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/status-badge";
@@ -23,13 +26,22 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EditProjectDialog } from "@/components/edit-project-dialog";
 import { resolveProjectVisual } from "@/lib/project-visuals";
-import { deleteProject, toggleProjectPin, updateProjectStatus } from "@/lib/actions/projects";
+import {
+  deleteProject,
+  duplicateProject,
+  setProjectArchived,
+  toggleProjectPin,
+  updateProjectStatus,
+} from "@/lib/actions/projects";
 import { PROJECT_STATUS_OPTIONS, STATUS_LABELS, type Project } from "@/lib/types";
 import { cn } from "cn";
 
 export interface ProjectCardData extends Project {
   taskCount: number;
+  pendingCount: number;
+  completedCount: number;
   memberCount: number;
+  lastActivityAt: string;
 }
 
 export function ProjectCard({
@@ -48,7 +60,23 @@ export function ProjectCard({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editOpen, setEditOpen] = useState(false);
-  const { Icon, bg } = resolveProjectVisual(project);
+  const { Icon, tint, text, solid } = resolveProjectVisual(project);
+  const progress =
+    project.taskCount > 0 ? Math.round((project.completedCount / project.taskCount) * 100) : null;
+
+  // "Hace X minutos" depende del instante exacto en que se calcula: en el
+  // servidor y en el cliente difiere y produce un mismatch de hidratación.
+  // Se muestra una fecha fija (igual en ambos) hasta montar, y recién ahí
+  // se cambia a la versión relativa.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- necesario para evitar el mismatch de hidratación
+    setMounted(true);
+  }, []);
+  const lastActivityDate = new Date(project.lastActivityAt);
+  const activityLabel = mounted
+    ? formatDistanceToNow(lastActivityDate, { locale: es, addSuffix: true })
+    : lastActivityDate.toLocaleDateString("es", { day: "2-digit", month: "short" });
 
   function go() {
     router.push(`/projects/${project.id}`);
@@ -76,6 +104,28 @@ export function ProjectCard({
     });
   }
 
+  function handleDuplicate() {
+    startTransition(async () => {
+      try {
+        await duplicateProject(project.id);
+        toast.success(`Se duplicó "${project.name}".`);
+      } catch {
+        toast.error("No se pudo duplicar el proyecto.");
+      }
+    });
+  }
+
+  function handleArchive() {
+    startTransition(async () => {
+      try {
+        await setProjectArchived(project.id, true);
+        toast.success(`"${project.name}" se archivó.`);
+      } catch {
+        toast.error("No se pudo archivar el proyecto.");
+      }
+    });
+  }
+
   function handleDelete() {
     if (!confirm(`¿Eliminar "${project.name}"? Esta acción no se puede deshacer.`)) return;
     startTransition(async () => {
@@ -99,38 +149,27 @@ export function ProjectCard({
         if (e.key === "Enter") go();
       }}
       className={cn(
-        "group relative flex cursor-pointer flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
+        "group flex cursor-pointer flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
         isDragging && "z-10 scale-[1.03] rotate-1 opacity-80 shadow-2xl",
         pending && "opacity-60"
       )}
     >
-      <div
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute -bottom-12 -right-12 size-40 rounded-full opacity-[0.12] blur-2xl",
-          bg
-        )}
-      />
-
-      <div className="relative flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-xl text-white",
-              bg
-            )}
-          >
+          <div className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", tint, text)}>
             <Icon className="size-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-body-strong text-text-primary">{project.name}</p>
-            <p className="truncate text-small text-text-muted">
+            <p className="truncate text-h3 text-text-primary">{project.name}</p>
+            <p className="line-clamp-2 text-small text-text-muted">
               {project.description || "Sin descripción"}
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          <StatusBadge status={project.status} className="mr-1" />
+
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -159,6 +198,14 @@ export function ProjectCard({
                 <Pencil className="size-3.5" />
                 Editar
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleTogglePin}>
+                <Pin className="size-3.5" />
+                {project.is_pinned ? "Desanclar" : "Anclar"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDuplicate}>
+                <Copy className="size-3.5" />
+                Duplicar
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {PROJECT_STATUS_OPTIONS.map((status) => (
                 <DropdownMenuItem key={status} onClick={() => handleStatusChange(status)}>
@@ -166,6 +213,10 @@ export function ProjectCard({
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleArchive}>
+                <Archive className="size-3.5" />
+                Archivar
+              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onClick={handleDelete}>
                 <Trash2 className="size-3.5" />
                 Eliminar
@@ -194,23 +245,44 @@ export function ProjectCard({
         </div>
       </div>
 
-      <div className="relative flex items-center justify-between">
-        <StatusBadge status={project.status} />
+      {progress !== null && (
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-caption text-text-muted">
+            <span>Progreso del proyecto</span>
+            <span className="font-medium text-text-secondary">{progress}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
+            <div
+              className={cn("h-full rounded-full transition-all", solid)}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <div className="flex flex-col items-start gap-0.5">
+          <span className="text-h3 text-text-primary">{project.taskCount}</span>
+          <span className="text-caption text-text-muted">Tareas</span>
+        </div>
+        <div className="flex flex-col items-start gap-0.5">
+          <span className="text-h3 text-text-primary">{project.memberCount}</span>
+          <span className="text-caption text-text-muted">Miembros</span>
+        </div>
+        <div className="flex flex-col items-start gap-0.5">
+          <span className="text-h3 text-text-primary">{project.pendingCount}</span>
+          <span className="text-caption text-text-muted">Pendientes</span>
+        </div>
       </div>
 
-      <div className="relative mt-auto flex items-center justify-between pt-1">
-        <div className="flex items-center gap-3 text-caption text-text-muted">
-          <span className="flex items-center gap-1">
-            <CalendarDays className="size-3.5" />
-            {project.taskCount} {project.taskCount === 1 ? "tarea" : "tareas"}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="size-3.5" />
-            {project.memberCount} {project.memberCount === 1 ? "miembro" : "miembros"}
-          </span>
-        </div>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors group-hover:border-brand group-hover:text-brand">
-          <ChevronRight className="size-3.5" />
+      <div className="flex items-center justify-between border-t border-border pt-3 text-caption text-text-muted">
+        <span className="flex items-center gap-1">
+          <Clock className="size-3.5" />
+          {mounted ? `Actualizado ${activityLabel}` : `Actualizado el ${activityLabel}`}
+        </span>
+        <span className="flex items-center gap-1 font-medium text-brand">
+          Abrir proyecto
+          <ArrowRight className="size-3.5" />
         </span>
       </div>
 
@@ -220,8 +292,8 @@ export function ProjectCard({
 }
 
 // El ícono, el nombre, la descripción, el estado y las métricas son datos
-// del proyecto (aún no se conocen); el botón circular de la esquina es
-// navegación fija, así que se renderiza real desde el primer frame.
+// del proyecto (aún no se conocen); el link de apertura es navegación
+// fija, así que se renderiza real desde el primer frame.
 export function ProjectCardSkeleton() {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
@@ -233,18 +305,27 @@ export function ProjectCardSkeleton() {
             <Skeleton className="h-3 w-24" />
           </div>
         </div>
+        <Skeleton className="h-[22px] w-20 shrink-0 rounded-full" />
       </div>
 
-      <Skeleton className="h-[22px] w-20 rounded-full" />
-
-      <div className="mt-auto flex items-center justify-between pt-1">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <div className="flex flex-col items-start gap-1">
+          <Skeleton className="h-5 w-6" />
+          <Skeleton className="h-3 w-12" />
+        </div>
+        <div className="flex flex-col items-start gap-1">
+          <Skeleton className="h-5 w-6" />
           <Skeleton className="h-3 w-14" />
+        </div>
+        <div className="flex flex-col items-start gap-1">
+          <Skeleton className="h-5 w-6" />
           <Skeleton className="h-3 w-16" />
         </div>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary">
-          <ChevronRight className="size-3.5" />
-        </span>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <Skeleton className="h-3 w-28" />
+        <span className="text-caption font-medium text-text-muted">Abrir proyecto →</span>
       </div>
     </div>
   );

@@ -96,7 +96,7 @@ export function ProjectFormFields({
                 onClick={() => setColor(selected ? null : key)}
                 className={cn(
                   "flex size-8 items-center justify-center rounded-full ring-offset-2 ring-offset-surface transition-all",
-                  PROJECT_COLORS[key],
+                  PROJECT_COLORS[key].solid,
                   selected ? "ring-2 ring-text-primary" : "ring-0"
                 )}
               />

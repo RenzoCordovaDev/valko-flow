@@ -39,9 +39,11 @@ function SortableProjectCard({ project }: { project: ProjectCardData }) {
 }
 
 function SortableGroup({
+  id,
   items,
   onReorder,
 }: {
+  id: string;
   items: ProjectCardData[];
   onReorder: (ids: string[]) => void;
 }) {
@@ -58,7 +60,9 @@ function SortableGroup({
   }
 
   return (
-    <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+    // id fijo: dnd-kit genera ids internos para accesibilidad y, sin uno
+    // propio, difieren entre el render de servidor y el del cliente.
+    <DndContext id={id} sensors={sensors} onDragEnd={handleDragEnd}>
       <SortableContext items={items.map((p) => p.id)} strategy={rectSortingStrategy}>
         {items.map((project) => (
           <SortableProjectCard key={project.id} project={project} />
@@ -135,8 +139,9 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
                 <Pin className="size-3.5 fill-current text-brand" />
                 Anclados
               </p>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <SortableGroup
+                  id="pinned-projects"
                   items={pinned}
                   onReorder={(ids) => persistReorder(ids, "pinned")}
                 />
@@ -148,8 +153,9 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
             {pinned.length > 0 && (
               <p className="text-small font-medium text-text-secondary">Todos los proyectos</p>
             )}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <SortableGroup
+                id="unpinned-projects"
                 items={unpinned}
                 onReorder={(ids) => persistReorder(ids, "unpinned")}
               />

@@ -52,6 +52,7 @@ export interface Project {
   icon: string | null;
   color: string | null;
   is_pinned: boolean;
+  is_archived: boolean;
   position: number;
   status: TaskStatus;
   created_by: string | null;
@@ -67,6 +68,12 @@ export const PROJECT_STATUS_OPTIONS: TaskStatus[] = [
   "blocked",
   "completed",
 ];
+
+// Estados "cerrados" de una tarea: no cuentan como pendiente en las
+// tarjetas de proyecto. Se referencia por el valor del enum, no por su
+// etiqueta, para seguir funcionando si las etiquetas llegan a
+// personalizarse por proyecto más adelante.
+export const CLOSED_TASK_STATUSES: TaskStatus[] = ["completed", "discarded"];
 
 export interface TaskLink {
   id: string;

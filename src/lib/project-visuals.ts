@@ -28,13 +28,28 @@ export const PROJECT_ICONS = {
 export type ProjectIconKey = keyof typeof PROJECT_ICONS;
 export const PROJECT_ICON_KEYS = Object.keys(PROJECT_ICONS) as ProjectIconKey[];
 
+// `solid` es para el selector de color (una muestra llena) y la barra de
+// progreso; `tint`+`text` son el fondo claro y el color del ícono en la
+// tarjeta, para que combine con el resto del sistema de diseño.
 export const PROJECT_COLORS = {
-  indigo: "bg-brand",
-  blue: "bg-status-new",
-  orange: "bg-status-blocked",
-  green: "bg-status-completed",
-  purple: "bg-status-progress",
-} satisfies Record<string, string>;
+  indigo: { solid: "bg-brand", tint: "bg-brand-subtle", text: "text-brand" },
+  blue: { solid: "bg-status-new", tint: "bg-status-new-bg", text: "text-status-new" },
+  orange: {
+    solid: "bg-status-blocked",
+    tint: "bg-status-blocked-bg",
+    text: "text-status-blocked",
+  },
+  green: {
+    solid: "bg-status-completed",
+    tint: "bg-status-completed-bg",
+    text: "text-status-completed",
+  },
+  purple: {
+    solid: "bg-status-progress",
+    tint: "bg-status-progress-bg",
+    text: "text-status-progress",
+  },
+} satisfies Record<string, { solid: string; tint: string; text: string }>;
 
 export type ProjectColorKey = keyof typeof PROJECT_COLORS;
 export const PROJECT_COLOR_KEYS = Object.keys(PROJECT_COLORS) as ProjectColorKey[];
@@ -73,7 +88,7 @@ export function resolveProjectVisual(project: {
     iconKey,
     colorKey,
     Icon: PROJECT_ICONS[iconKey],
-    bg: PROJECT_COLORS[colorKey],
+    ...PROJECT_COLORS[colorKey],
   };
 }
 
