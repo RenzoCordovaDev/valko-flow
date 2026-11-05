@@ -16,7 +16,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { FolderPlus, LayoutGrid, List, ListFilter, Pin, Search } from "lucide-react";
+import { FolderPlus, LayoutGrid, List, ListFilter, Pin, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -311,6 +311,18 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
             <List className="size-4" />
           </button>
         </div>
+
+        <NewProjectDialog
+          trigger={
+            <button
+              type="button"
+              className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <Plus className="size-4" />
+              Nuevo proyecto
+            </button>
+          }
+        />
       </div>
 
       {filtered.length === 0 && (hasQuery || hasFilters) ? (
@@ -321,6 +333,18 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
               ? `No encontramos proyectos para "${search}".`
               : "Ningún proyecto coincide con los filtros elegidos."}
           </p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center">
+          <div className="flex size-14 items-center justify-center rounded-full bg-brand-subtle text-brand">
+            <FolderPlus className="size-6" />
+          </div>
+          <div>
+            <p className="text-body-strong text-text-primary">Organiza tus proyectos</p>
+            <p className="text-small text-text-muted">
+              Crea el primero con el botón &quot;Nuevo proyecto&quot; de arriba.
+            </p>
+          </div>
         </div>
       ) : (
         <>
@@ -346,47 +370,6 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
               <p className="text-small font-medium text-text-secondary">Todos los proyectos</p>
             )}
             <div className={listClassName}>
-              {!hasQuery &&
-                !hasFilters &&
-                (view === "board" ? (
-                  <NewProjectDialog
-                    trigger={
-                      <button
-                        type="button"
-                        className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface-secondary/50 p-5 text-center transition-colors hover:border-brand hover:bg-brand-subtle/40"
-                      >
-                        <div className="flex size-14 items-center justify-center rounded-full bg-brand-subtle text-brand">
-                          <FolderPlus className="size-6" />
-                        </div>
-                        <div>
-                          <p className="text-body-strong text-text-primary">
-                            Organiza tus proyectos
-                          </p>
-                          <p className="text-small text-text-muted">
-                            Crea un nuevo proyecto y comienza a trabajar en tus ideas.
-                          </p>
-                        </div>
-                        <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-medium text-primary-foreground">
-                          + Nuevo proyecto
-                        </span>
-                      </button>
-                    }
-                  />
-                ) : (
-                  <NewProjectDialog
-                    trigger={
-                      <button
-                        type="button"
-                        className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-border bg-surface-secondary/50 px-3 py-2.5 text-left transition-colors hover:border-brand hover:bg-brand-subtle/40"
-                      >
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand">
-                          <FolderPlus className="size-4" />
-                        </div>
-                        <span className="text-body-strong text-brand">Nuevo proyecto</span>
-                      </button>
-                    }
-                  />
-                ))}
               <SortableGroup
                 id="unpinned-projects"
                 items={unpinned}
