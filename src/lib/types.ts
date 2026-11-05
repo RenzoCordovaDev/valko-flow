@@ -99,6 +99,38 @@ export const PROJECT_STATUS_OPTIONS: TaskStatus[] = [
 // personalizarse por proyecto más adelante.
 export const CLOSED_TASK_STATUSES: TaskStatus[] = ["completed", "discarded"];
 
+export interface ProjectLink {
+  id: string;
+  project_id: string;
+  url: string;
+  label: string | null;
+}
+
+export interface ProjectAttachment {
+  id: string;
+  project_id: string;
+  storage_path: string;
+  label: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface ProjectMember {
+  project_id: string;
+  user_id: string;
+  role: string;
+  joined_at: string;
+}
+
+// Miembro etiquetado en una tarea o una nota ("watcher"/comparte
+// visibilidad, no autoría): misma forma para task_tagged_members y
+// note_tagged_members.
+export interface TaggedMember {
+  user_id: string;
+  tagged_by: string | null;
+  tagged_at: string;
+}
+
 export interface TaskLink {
   id: string;
   task_id: string;
@@ -128,6 +160,7 @@ export interface TaskWithRelations extends Task {
   assignee: Profile | null;
   author: Profile | null;
   task_links: TaskLink[];
+  task_tagged_members: (TaggedMember & { profile: Profile })[];
 }
 
 // Nota rápida: captura de texto libre, privada de quien la crea. Nace

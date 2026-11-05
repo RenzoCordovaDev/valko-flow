@@ -12,12 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { TaskFormFields } from "@/components/task-form-fields";
+import { MemberTagPicker } from "@/components/member-picker";
 import { createClient } from "@/lib/supabase/client";
 import {
   updateTask,
   deleteTask,
   addTaskLink,
   removeTaskLink,
+  tagTaskMember,
+  untagTaskMember,
 } from "@/lib/actions/tasks";
 import type { Profile, TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
 
@@ -124,6 +127,20 @@ export function TaskDetailSheet({
     });
   }
 
+  function handleTagMember(userId: string) {
+    startTransition(async () => {
+      try {
+        await tagTaskMember(task!.id, projectId, userId);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error inesperado.");
+      }
+    });
+  }
+
+  function handleUntagMember(userId: string) {
+    startTransition(() => untagTaskMember(task!.id, projectId, userId));
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -189,6 +206,18 @@ export function TaskDetailSheet({
                 Añadir
               </Button>
             </form>
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-3">
+            <p className="text-body-strong text-text-primary">Miembros etiquetados</p>
+            <MemberTagPicker
+              profiles={profiles}
+              taggedIds={task.task_tagged_members.map((t) => t.user_id)}
+              onAdd={handleTagMember}
+              onRemove={handleUntagMember}
+            />
           </div>
 
           <Separator />

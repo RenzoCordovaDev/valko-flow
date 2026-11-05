@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { MemberCombobox } from "@/components/member-picker";
 import {
   TASK_STATUSES,
   TASK_PRIORITIES,
@@ -110,24 +111,11 @@ export function TaskFormFields({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="assignee_id">Responsable</Label>
-        <Select
+        <MemberCombobox
           name="assignee_id"
-          items={Object.fromEntries(
-            profiles.map((p) => [p.id, p.full_name || p.email || p.id])
-          )}
-          defaultValue={defaultValues?.assignee_id ?? undefined}
-        >
-          <SelectTrigger id="assignee_id" className="w-full">
-            <SelectValue placeholder="Sin asignar" />
-          </SelectTrigger>
-          <SelectContent>
-            {profiles.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.full_name || p.email}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          profiles={profiles}
+          defaultValue={defaultValues?.assignee_id}
+        />
       </div>
 
       <div className="grid grid-cols-3 gap-3">

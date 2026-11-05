@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createNote(content: string) {
+export async function createNote(content: string, taggedUserIds: string[] = []) {
   const trimmed = content.trim();
   if (!trimmed) {
     throw new Error("La nota no puede estar vacía.");
@@ -18,13 +18,30 @@ export async function createNote(content: string) {
     throw new Error("No autenticado.");
   }
 
-  const { error } = await supabase.from("notes").insert({
-    content: trimmed,
-    created_by: user.id,
-  });
+  const { data: note, error } = await supabase
+    .from("notes")
+    .insert({ content: trimmed, created_by: user.id })
+    .select("id")
+    .single();
 
-  if (error) {
-    throw new Error(error.message);
+  if (error || !note) {
+    throw new Error(error?.message ?? "No se pudo crear la nota.");
+  }
+
+  // Las menciones "@Nombre" escritas al capturar ya etiquetan al miembro
+  // (misma tabla que usa "Etiquetar miembros" desde el menú de la nota).
+  const uniqueTaggedIds = [...new Set(taggedUserIds)];
+  if (uniqueTaggedIds.length > 0) {
+    const { error: tagError } = await supabase.from("note_tagged_members").insert(
+      uniqueTaggedIds.map((userId) => ({
+        note_id: note.id,
+        user_id: userId,
+        tagged_by: user.id,
+      }))
+    );
+    if (tagError) {
+      throw new Error(tagError.message);
+    }
   }
 
   revalidatePath("/tools");
@@ -119,6 +136,42 @@ export async function convertNoteToTask(noteId: string, projectId: string) {
   revalidatePath("/tools");
   revalidatePath(`/projects/${projectId}`);
   return { taskId: task.id as string };
+}
+
+export async function tagNoteMember(noteId: string, userId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("No autenticado.");
+  }
+
+  const { error } = await supabase
+    .from("note_tagged_members")
+    .insert({ note_id: noteId, user_id: userId, tagged_by: user.id });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/tools");
+}
+
+export async function untagNoteMember(noteId: string, userId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("note_tagged_members")
+    .delete()
+    .eq("note_id", noteId)
+    .eq("user_id", userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/tools");
 }
 
 export async function deleteNote(noteId: string) {

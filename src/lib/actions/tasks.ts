@@ -149,3 +149,39 @@ export async function removeTaskLink(
 
   revalidatePath(`/projects/${projectId}`);
 }
+
+export async function tagTaskMember(taskId: string, projectId: string, userId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("No autenticado.");
+  }
+
+  const { error } = await supabase
+    .from("task_tagged_members")
+    .insert({ task_id: taskId, user_id: userId, tagged_by: user.id });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function untagTaskMember(taskId: string, projectId: string, userId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("task_tagged_members")
+    .delete()
+    .eq("task_id", taskId)
+    .eq("user_id", userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
