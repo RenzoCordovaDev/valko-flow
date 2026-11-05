@@ -33,7 +33,13 @@ import {
   toggleProjectPin,
   updateProjectStatus,
 } from "@/lib/actions/projects";
-import { PROJECT_STATUS_OPTIONS, STATUS_LABELS, type Project } from "@/lib/types";
+import {
+  PROJECT_STATUS_OPTIONS,
+  TASK_STATUSES,
+  resolveStatusLabels,
+  type Project,
+  type TaskStatus,
+} from "@/lib/types";
 import { cn } from "cn";
 
 export interface ProjectCardData extends Project {
@@ -42,6 +48,7 @@ export interface ProjectCardData extends Project {
   completedCount: number;
   memberCount: number;
   lastActivityAt: string;
+  statusCounts: Record<TaskStatus, number>;
 }
 
 export function ProjectCard({
@@ -62,7 +69,8 @@ export function ProjectCard({
   const [editOpen, setEditOpen] = useState(false);
   const { Icon, tint, text, solid } = resolveProjectVisual(project);
   const progress =
-    project.taskCount > 0 ? Math.round((project.completedCount / project.taskCount) * 100) : null;
+    project.taskCount > 0 ? Math.round((project.completedCount / project.taskCount) * 100) : 0;
+  const statusLabels = resolveStatusLabels(project.status_labels);
 
   // "Hace X minutos" depende del instante exacto en que se calcula: en el
   // servidor y en el cliente difiere y produce un mismatch de hidratación.
@@ -97,7 +105,7 @@ export function ProjectCard({
     startTransition(async () => {
       try {
         await updateProjectStatus(project.id, status);
-        toast.success(`"${project.name}" ahora está en ${STATUS_LABELS[status]}.`);
+        toast.success(`"${project.name}" ahora está en ${statusLabels[status]}.`);
       } catch {
         toast.error("No se pudo cambiar el estado.");
       }
@@ -169,7 +177,7 @@ export function ProjectCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <StatusBadge status={project.status} variant="dot" />
+          <StatusBadge status={project.status} label={statusLabels[project.status]} variant="dot" />
 
           <button
             type="button"
@@ -210,7 +218,12 @@ export function ProjectCard({
               <DropdownMenuSeparator />
               {PROJECT_STATUS_OPTIONS.map((status) => (
                 <DropdownMenuItem key={status} onClick={() => handleStatusChange(status)}>
-                  <StatusBadge status={status} variant="dot" className="pointer-events-none" />
+                  <StatusBadge
+                    status={status}
+                    label={statusLabels[status]}
+                    variant="dot"
+                    className="pointer-events-none"
+                  />
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
@@ -227,20 +240,18 @@ export function ProjectCard({
         </div>
       </div>
 
-      {progress !== null && (
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-caption text-text-muted">
-            <span>Progreso del proyecto</span>
-            <span className="font-medium text-text-secondary">{progress}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
-            <div
-              className={cn("h-full rounded-full transition-all", solid)}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between text-caption text-text-muted">
+          <span>Progreso del proyecto</span>
+          <span className="font-medium text-text-secondary">{progress}%</span>
         </div>
-      )}
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
+          <div
+            className={cn("h-full rounded-full transition-all", solid)}
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
 
       <div className="flex items-center justify-between border-t border-border pt-3">
         <div className="flex flex-col items-start gap-0.5">
@@ -256,6 +267,21 @@ export function ProjectCard({
           <span className="text-caption text-text-muted">Pendientes</span>
         </div>
       </div>
+
+      {project.taskCount > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
+          {TASK_STATUSES.map((status) => {
+            const count = project.statusCounts[status];
+            if (!count) return null;
+            return (
+              <span key={status} className="flex items-center gap-1.5 text-caption text-text-muted">
+                <StatusBadge status={status} label={statusLabels[status]} variant="dot" />
+                <span className="font-medium text-text-secondary">{count}</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       <div className="mt-auto flex items-center justify-between border-t border-border pt-3 text-caption text-text-muted">
         <span className="flex items-center gap-1">

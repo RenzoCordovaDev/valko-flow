@@ -23,16 +23,22 @@ const STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
 
 export function StatusBadge({
   status,
+  label,
   variant = "pill",
   className,
 }: {
   status: TaskStatus;
+  // Texto a mostrar; por defecto el de STATUS_LABELS. Se expone para que
+  // un proyecto con etapas renombradas pueda pasar su propio texto.
+  label?: string;
   // "pill": fondo y borde de color (tablero de tareas). "dot": solo un
   // punto de color, para vistas con muchos badges juntos (tarjetas de
   // proyecto, menús) donde el fondo de color satura la lectura.
   variant?: "pill" | "dot";
   className?: string;
 }) {
+  const text = label || STATUS_LABELS[status];
+
   if (variant === "dot") {
     return (
       <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary", className)}>
@@ -40,7 +46,7 @@ export function StatusBadge({
           className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT_CLASSES[status])}
           aria-hidden="true"
         />
-        {STATUS_LABELS[status]}
+        {text}
       </span>
     );
   }
@@ -58,7 +64,7 @@ export function StatusBadge({
         style={{ backgroundColor: "currentColor" }}
         aria-hidden="true"
       />
-      {STATUS_LABELS[status]}
+      {text}
     </span>
   );
 }

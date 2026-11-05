@@ -16,9 +16,21 @@ import {
 import { ProjectFormFields } from "@/components/project-form-fields";
 import { createProject } from "@/lib/actions/projects";
 
-export function NewProjectDialog({ trigger }: { trigger?: React.ReactElement } = {}) {
+export function NewProjectDialog({
+  trigger,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+}: {
+  trigger?: React.ReactElement;
+  // Control externo (p. ej. desde el command palette); sin estas props
+  // el diálogo maneja su propio estado con el trigger de siempre.
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+} = {}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChangeProp ?? setOpenState;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -37,16 +49,18 @@ export function NewProjectDialog({ trigger }: { trigger?: React.ReactElement } =
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          trigger ?? (
-            <Button>
-              <Plus className="size-4" />
-              Nuevo proyecto
-            </Button>
-          )
-        }
-      />
+      {(trigger || openProp === undefined) && (
+        <DialogTrigger
+          render={
+            trigger ?? (
+              <Button>
+                <Plus className="size-4" />
+                Nuevo proyecto
+              </Button>
+            )
+          }
+        />
+      )}
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <form action={handleSubmit}>
           <DialogHeader>

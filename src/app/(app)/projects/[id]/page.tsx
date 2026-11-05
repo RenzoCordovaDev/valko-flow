@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { TaskBoard } from "@/components/task-board";
-import type { TaskWithRelations } from "@/lib/types";
+import { TrackProjectVisit } from "@/components/track-project-visit";
+import type { StatusLabels, TaskWithRelations } from "@/lib/types";
 
 export default async function ProjectDetailPage({
   params,
@@ -14,7 +15,11 @@ export default async function ProjectDetailPage({
   const supabase = await createClient();
 
   const [{ data: project }, { data: tasks }, { data: profiles }] = await Promise.all([
-    supabase.from("projects").select("id, name, description").eq("id", id).single(),
+    supabase
+      .from("projects")
+      .select("id, name, description, status_labels")
+      .eq("id", id)
+      .single(),
     supabase
       .from("tasks")
       .select(
@@ -49,7 +54,9 @@ export default async function ProjectDetailPage({
         projectId={id}
         tasks={(tasks as TaskWithRelations[]) ?? []}
         profiles={profiles ?? []}
+        statusLabels={(project.status_labels as StatusLabels) ?? {}}
       />
+      <TrackProjectVisit projectId={id} name={project.name} />
     </div>
   );
 }

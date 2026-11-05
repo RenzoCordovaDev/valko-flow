@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, LayoutGrid, ListChecks, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationsButton } from "@/components/notifications-button";
 import { UserMenu } from "@/components/user-menu";
+
+// El command palette solo importa su JS cuando realmente se usa (Ctrl/⌘+K):
+// no debe pesar la carga inicial de cada página. ssr:false porque lee
+// localStorage al renderizar y no tiene nada que mostrar sin interacción.
+const CommandPalette = dynamic(
+  () => import("@/components/command-palette").then((m) => m.CommandPalette),
+  { ssr: false }
+);
 import {
   Tooltip,
   TooltipContent,
@@ -113,6 +122,8 @@ export function AppShell({
           {children}
         </main>
       </div>
+
+      <CommandPalette />
     </div>
   );
 }

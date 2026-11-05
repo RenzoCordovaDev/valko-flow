@@ -37,12 +37,14 @@ export function TaskDetailSheet({
   task,
   projectId,
   profiles,
+  statusLabels,
   open,
   onOpenChange,
 }: {
   task: TaskWithRelations | null;
   projectId: string;
   profiles: Profile[];
+  statusLabels?: Record<string, string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -135,7 +137,7 @@ export function TaskDetailSheet({
             action={handleUpdate}
             className="flex flex-col gap-4"
           >
-            <TaskFormFields profiles={profiles} defaultValues={task} />
+            <TaskFormFields profiles={profiles} defaultValues={task} statusLabels={statusLabels} />
             {error && <p className="text-small text-priority-urgent">{error}</p>}
             <div className="flex items-center justify-between">
               <Button type="submit" disabled={pending}>

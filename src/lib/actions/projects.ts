@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { randomProjectVisual } from "@/lib/project-visuals";
-import type { TaskStatus } from "@/lib/types";
+import { TASK_STATUSES, type StatusLabels, type TaskStatus } from "@/lib/types";
 
 function nullable(value: FormDataEntryValue | null) {
   const str = String(value ?? "").trim();
@@ -191,6 +191,27 @@ export async function setProjectArchived(projectId: string, archived: boolean) {
   }
 
   revalidatePath("/projects");
+}
+
+export async function updateProjectStatusLabels(projectId: string, formData: FormData) {
+  const labels: StatusLabels = {};
+  for (const status of TASK_STATUSES) {
+    const value = String(formData.get(status) ?? "").trim();
+    if (value) labels[status] = value;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update({ status_labels: labels })
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+  revalidatePath(`/projects/${projectId}`);
 }
 
 export async function reorderProjects(orderedIds: string[]) {

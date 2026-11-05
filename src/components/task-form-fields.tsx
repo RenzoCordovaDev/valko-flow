@@ -22,9 +22,12 @@ import {
 export function TaskFormFields({
   profiles,
   defaultValues,
+  statusLabels = STATUS_LABELS,
 }: {
   profiles: Profile[];
   defaultValues?: Partial<Task>;
+  // Permite mostrar las etiquetas de estado renombradas por el proyecto.
+  statusLabels?: Record<string, string>;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -48,7 +51,7 @@ export function TaskFormFields({
           <Label htmlFor="status">Estado</Label>
           <Select
             name="status"
-            items={STATUS_LABELS}
+            items={statusLabels}
             defaultValue={defaultValues?.status ?? "new"}
           >
             <SelectTrigger id="status" className="w-full">
@@ -57,7 +60,7 @@ export function TaskFormFields({
             <SelectContent>
               {TASK_STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
-                  {STATUS_LABELS[s]}
+                  {statusLabels[s]}
                 </SelectItem>
               ))}
             </SelectContent>

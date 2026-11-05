@@ -19,11 +19,13 @@ export function NewTaskDialog({
   projectId,
   profiles,
   defaultStatus,
+  statusLabels,
   trigger,
 }: {
   projectId: string;
   profiles: Profile[];
   defaultStatus?: TaskStatus;
+  statusLabels?: Record<string, string>;
   trigger?: React.ReactElement;
 }) {
   const [open, setOpen] = useState(false);
@@ -63,6 +65,7 @@ export function NewTaskDialog({
             <TaskFormFields
               profiles={profiles}
               defaultValues={defaultStatus ? { status: defaultStatus } : undefined}
+              statusLabels={statusLabels}
             />
             {error && <p className="mt-2 text-small text-priority-urgent">{error}</p>}
           </div>

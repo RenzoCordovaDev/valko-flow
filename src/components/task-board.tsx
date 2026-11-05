@@ -17,6 +17,7 @@ import {
   LayoutGrid,
   Rocket,
   Search,
+  Settings2,
   ShieldAlert,
   Table2,
   Trash2,
@@ -38,11 +39,13 @@ import { PriorityBadge } from "@/components/priority-badge";
 import { TaskCard } from "@/components/task-card";
 import { TaskDetailSheet } from "@/components/task-detail-sheet";
 import { NewTaskDialog } from "@/components/new-task-dialog";
+import { ProjectStatusLabelsDialog } from "@/components/project-status-labels-dialog";
 import { updateTaskStatus } from "@/lib/actions/tasks";
 import {
   TASK_STATUSES,
-  STATUS_LABELS,
+  resolveStatusLabels,
   type Profile,
+  type StatusLabels,
   type TaskStatus,
   type TaskWithRelations,
 } from "@/lib/types";
@@ -112,12 +115,14 @@ function KanbanColumn({
   tasks,
   projectId,
   profiles,
+  statusLabels,
   onSelect,
 }: {
   status: TaskStatus;
   tasks: TaskWithRelations[];
   projectId: string;
   profiles: Profile[];
+  statusLabels: Record<TaskStatus, string>;
   onSelect: (id: string) => void;
 }) {
   const style = COLUMN_STYLES[status];
@@ -127,7 +132,7 @@ function KanbanColumn({
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
       <div className="flex shrink-0 items-center justify-between px-0.5">
-        <StatusBadge status={status} />
+        <StatusBadge status={status} label={statusLabels[status]} />
         <span className="flex size-5 items-center justify-center rounded-full bg-surface text-caption font-medium text-text-secondary">
           {tasks.length}
         </span>
@@ -154,6 +159,7 @@ function KanbanColumn({
               projectId={projectId}
               profiles={profiles}
               defaultStatus={status}
+              statusLabels={statusLabels}
               trigger={
                 <Button
                   variant="outline"
@@ -193,15 +199,23 @@ export function TaskBoard({
   projectId,
   tasks,
   profiles,
+  statusLabels: statusLabelsOverride,
 }: {
   projectId: string;
   tasks: TaskWithRelations[];
   profiles: Profile[];
+  statusLabels?: StatusLabels;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [labelsDialogOpen, setLabelsDialogOpen] = useState(false);
   const [, startTransition] = useTransition();
+
+  const statusLabels = useMemo(
+    () => resolveStatusLabels(statusLabelsOverride),
+    [statusLabelsOverride]
+  );
 
   const [optimisticTasks, setOptimisticStatus] = useOptimistic(
     tasks,
@@ -251,7 +265,7 @@ export function TaskBoard({
       setOptimisticStatus({ taskId, status: newStatus });
       try {
         await updateTaskStatus(taskId, projectId, newStatus);
-        toast.success(`"${task.title}" ahora está en ${STATUS_LABELS[newStatus]}.`);
+        toast.success(`"${task.title}" ahora está en ${statusLabels[newStatus]}.`);
       } catch {
         toast.error("No se pudo mover la tarea.");
       }
@@ -289,7 +303,16 @@ export function TaskBoard({
             />
           </div>
 
-          <NewTaskDialog projectId={projectId} profiles={profiles} />
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Nombres de las etapas"
+            onClick={() => setLabelsDialogOpen(true)}
+          >
+            <Settings2 className="size-4" />
+          </Button>
+
+          <NewTaskDialog projectId={projectId} profiles={profiles} statusLabels={statusLabels} />
         </div>
 
         <TabsContent value="kanban" className="mt-5 min-h-0">
@@ -308,6 +331,7 @@ export function TaskBoard({
                   tasks={columns[status]}
                   projectId={projectId}
                   profiles={profiles}
+                  statusLabels={statusLabels}
                   onSelect={setSelectedId}
                 />
               ))}
@@ -353,7 +377,7 @@ export function TaskBoard({
                         {task.title}
                       </TableCell>
                       <TableCell>
-                        <StatusBadge status={task.status} />
+                        <StatusBadge status={task.status} label={statusLabels[task.status]} />
                       </TableCell>
                       <TableCell>
                         <PriorityBadge priority={task.priority} />
@@ -380,13 +404,21 @@ export function TaskBoard({
         task={selectedTask}
         projectId={projectId}
         profiles={profiles}
+        statusLabels={statusLabels}
         open={!!selectedTask}
         onOpenChange={(open) => !open && setSelectedId(null)}
       />
 
+      <ProjectStatusLabelsDialog
+        projectId={projectId}
+        statusLabels={statusLabelsOverride ?? {}}
+        open={labelsDialogOpen}
+        onOpenChange={setLabelsDialogOpen}
+      />
+
       <p className="shrink-0 text-caption text-text-muted">
-        {STATUS_LABELS.new} → {STATUS_LABELS.in_progress} → {STATUS_LABELS.blocked} →{" "}
-        {STATUS_LABELS.completed} / {STATUS_LABELS.discarded}. Arrastra una tarjeta entre
+        {statusLabels.new} → {statusLabels.in_progress} → {statusLabels.blocked} →{" "}
+        {statusLabels.completed} / {statusLabels.discarded}. Arrastra una tarjeta entre
         columnas o cambia el estado desde el detalle de la tarea.
       </p>
     </div>

@@ -45,6 +45,11 @@ export interface Profile {
   avatar_url: string | null;
 }
 
+// Etiquetas de estado personalizadas por proyecto: solo renombra el texto
+// de las 5 etapas fijas (no agrega/quita/reordena etapas). Las claves
+// ausentes caen al texto por defecto de STATUS_LABELS.
+export type StatusLabels = Partial<Record<TaskStatus, string>>;
+
 export interface Project {
   id: string;
   name: string;
@@ -55,9 +60,28 @@ export interface Project {
   is_archived: boolean;
   position: number;
   status: TaskStatus;
+  status_labels: StatusLabels;
   created_by: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export function resolveStatusLabel(
+  labels: StatusLabels | null | undefined,
+  status: TaskStatus
+): string {
+  const custom = labels?.[status]?.trim();
+  return custom || STATUS_LABELS[status];
+}
+
+export function resolveStatusLabels(labels: StatusLabels | null | undefined): Record<TaskStatus, string> {
+  return {
+    new: resolveStatusLabel(labels, "new"),
+    in_progress: resolveStatusLabel(labels, "in_progress"),
+    blocked: resolveStatusLabel(labels, "blocked"),
+    completed: resolveStatusLabel(labels, "completed"),
+    discarded: resolveStatusLabel(labels, "discarded"),
+  };
 }
 
 // Estados que se pueden asignar manualmente a un proyecto desde su menú de

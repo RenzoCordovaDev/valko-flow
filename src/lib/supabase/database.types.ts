@@ -38,6 +38,42 @@ export type Database = {
         }
         Relationships: []
       }
+      project_members: {
+        Row: {
+          joined_at: string
+          project_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          project_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          project_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           color: string | null
@@ -51,6 +87,7 @@ export type Database = {
           name: string
           position: number
           status: Database["public"]["Enums"]["task_status"]
+          status_labels: Json
           updated_at: string
         }
         Insert: {
@@ -65,6 +102,7 @@ export type Database = {
           name: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]
+          status_labels?: Json
           updated_at?: string
         }
         Update: {
@@ -79,6 +117,7 @@ export type Database = {
           name?: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]
+          status_labels?: Json
           updated_at?: string
         }
         Relationships: [
