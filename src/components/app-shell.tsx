@@ -118,13 +118,39 @@ export function AppShell({
           <div className="absolute bottom-0 right-1/3 size-72 rounded-full bg-status-completed/15 blur-3xl" />
         </div>
 
-        <header className="relative z-10 flex h-16 shrink-0 items-center justify-end gap-2 px-6">
-          <ThemeToggle />
-          <NotificationsButton />
+        <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-2 px-6 sm:justify-end">
+          <div className="sm:hidden">
+            <UserMenu userLabel={userLabel} onSignOut={handleSignOut} />
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <NotificationsButton />
+          </div>
         </header>
         <main className="relative z-10 min-h-0 flex-1 overflow-y-auto">
           {children}
         </main>
+
+        <nav
+          className="relative z-10 flex shrink-0 items-center justify-around border-t border-border bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1 text-text-muted transition-colors",
+                  active && "text-brand"
+                )}
+              >
+                <item.icon className="size-5" />
+                <span className="text-caption">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <CommandPalette />
