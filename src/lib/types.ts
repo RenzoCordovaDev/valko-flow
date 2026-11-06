@@ -57,7 +57,6 @@ export interface Project {
   icon: string | null;
   color: string | null;
   is_pinned: boolean;
-  is_priority: boolean;
   is_archived: boolean;
   position: number;
   status: TaskStatus;
@@ -162,6 +161,15 @@ export interface TaskWithRelations extends Task {
   author: Profile | null;
   task_links: TaskLink[];
   task_tagged_members: (TaggedMember & { profile: Profile })[];
+  task_checklist_items: ChecklistItem[];
+}
+
+export interface ChecklistItem {
+  id: string;
+  task_id: string;
+  content: string;
+  is_done: boolean;
+  created_at: string;
 }
 
 // Nota rápida: captura de texto libre, privada de quien la crea. Nace

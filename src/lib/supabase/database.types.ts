@@ -256,7 +256,6 @@ export type Database = {
           id: string
           is_archived: boolean
           is_pinned: boolean
-          is_priority: boolean
           name: string
           position: number
           status: Database["public"]["Enums"]["task_status"]
@@ -272,7 +271,6 @@ export type Database = {
           id?: string
           is_archived?: boolean
           is_pinned?: boolean
-          is_priority?: boolean
           name: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]
@@ -288,7 +286,6 @@ export type Database = {
           id?: string
           is_archived?: boolean
           is_pinned?: boolean
-          is_priority?: boolean
           name?: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]
@@ -301,6 +298,38 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_checklist_items: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_done: boolean
+          task_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_done?: boolean
+          task_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_done?: boolean
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_checklist_items_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
             referencedColumns: ["id"]
           },
         ]

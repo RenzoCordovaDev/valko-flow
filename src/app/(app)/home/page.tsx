@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flame, Tag } from "lucide-react";
+import { Flame, Pin, Tag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { NoteCard } from "@/components/notes/note-card";
 import type { NoteWithProject, ProjectOption } from "@/components/notes/notes-list";
@@ -37,7 +37,7 @@ export default async function HomePage() {
 
   const [
     { data: priorityNotes },
-    { data: priorityProjectsRaw },
+    { data: pinnedProjectsRaw },
     { data: projects },
     { data: taskMentions },
     { data: noteMentions },
@@ -53,9 +53,9 @@ export default async function HomePage() {
     supabase
       .from("projects")
       .select(
-        "id, name, description, icon, color, is_pinned, is_priority, is_archived, position, status, status_labels, created_by, created_at, updated_at, tasks(status, assignee_id, updated_at), project_members(user_id)"
+        "id, name, description, icon, color, is_pinned, is_archived, position, status, status_labels, created_by, created_at, updated_at, tasks(status, assignee_id, updated_at), project_members(user_id)"
       )
-      .eq("is_priority", true)
+      .eq("is_pinned", true)
       .eq("is_archived", false)
       .order("updated_at", { ascending: false })
       .limit(5),
@@ -79,7 +79,7 @@ export default async function HomePage() {
   ]);
 
   const notes = (priorityNotes as unknown as NoteWithProject[]) ?? [];
-  const projectCards = (priorityProjectsRaw ?? []).map(buildProjectCardData);
+  const projectCards = (pinnedProjectsRaw ?? []).map(buildProjectCardData);
   const projectOptions = (projects as ProjectOption[]) ?? [];
 
   const mentions: Mention[] = [
@@ -140,8 +140,8 @@ export default async function HomePage() {
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-h3 text-text-primary">
-            <Flame className="size-4 text-priority-urgent" />
-            Proyectos en foco
+            <Pin className="size-4 fill-current text-brand" />
+            Proyectos importantes
           </h2>
           {projectCards.length > 0 && (
             <Link href="/projects" className="text-caption font-medium text-brand hover:underline">
@@ -151,7 +151,7 @@ export default async function HomePage() {
         </div>
         {projectCards.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-small text-text-muted">
-            Marcá un proyecto como foco principal para verlo acá.
+            Anclá un proyecto desde Proyectos para verlo acá.
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

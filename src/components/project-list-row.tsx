@@ -5,7 +5,6 @@ import {
   Archive,
   ChevronRight,
   Copy,
-  Flame,
   MoreVertical,
   Pencil,
   Pin,
@@ -34,7 +33,6 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
     statusLabels,
     go,
     togglePin,
-    togglePriority,
     changeStatus,
     duplicate,
     archive,
@@ -62,8 +60,8 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
 
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate text-body-strong text-text-primary">
-          {project.is_priority && (
-            <Flame className="size-3.5 shrink-0 fill-current text-priority-urgent" />
+          {project.is_pinned && (
+            <Pin className="size-3.5 shrink-0 fill-current text-brand" />
           )}
           <span className="truncate">{project.name}</span>
         </p>
@@ -141,10 +139,6 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
             <DropdownMenuItem onClick={() => togglePin()}>
               <Pin className="size-3.5" />
               {project.is_pinned ? "Desanclar" : "Anclar"}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => togglePriority()}>
-              <Flame className="size-3.5" />
-              {project.is_priority ? "Quitar foco principal" : "Marcar como foco principal"}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={duplicate}>
               <Copy className="size-3.5" />

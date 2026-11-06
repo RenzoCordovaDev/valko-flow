@@ -8,7 +8,6 @@ interface RawProjectRow {
   icon: string | null;
   color: string | null;
   is_pinned: boolean;
-  is_priority: boolean;
   is_archived: boolean;
   position: number;
   status: TaskStatus;

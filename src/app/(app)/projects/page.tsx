@@ -7,7 +7,7 @@ export default async function ProjectsPage() {
   const { data: projects } = await supabase
     .from("projects")
     .select(
-      "id, name, description, icon, color, is_pinned, is_priority, is_archived, position, status, status_labels, created_by, created_at, updated_at, tasks(status, assignee_id, updated_at), project_members(user_id)"
+      "id, name, description, icon, color, is_pinned, is_archived, position, status, status_labels, created_by, created_at, updated_at, tasks(status, assignee_id, updated_at), project_members(user_id)"
     )
     .eq("is_archived", false)
     .order("is_pinned", { ascending: false })

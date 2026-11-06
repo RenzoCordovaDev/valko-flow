@@ -150,6 +150,49 @@ export async function removeTaskLink(
   revalidatePath(`/projects/${projectId}`);
 }
 
+export async function addChecklistItem(taskId: string, projectId: string, content: string) {
+  const trimmed = content.trim();
+  if (!trimmed) {
+    throw new Error("El ítem no puede estar vacío.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("task_checklist_items")
+    .insert({ task_id: taskId, content: trimmed });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function toggleChecklistItem(itemId: string, projectId: string, isDone: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("task_checklist_items")
+    .update({ is_done: isDone })
+    .eq("id", itemId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function removeChecklistItem(itemId: string, projectId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_checklist_items").delete().eq("id", itemId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
 export async function tagTaskMember(taskId: string, projectId: string, userId: string) {
   const supabase = await createClient();
   const {

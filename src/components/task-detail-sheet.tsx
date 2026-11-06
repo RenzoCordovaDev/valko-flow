@@ -9,6 +9,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { TaskFormFields } from "@/components/task-form-fields";
@@ -19,10 +20,14 @@ import {
   deleteTask,
   addTaskLink,
   removeTaskLink,
+  addChecklistItem,
+  toggleChecklistItem,
+  removeChecklistItem,
   tagTaskMember,
   untagTaskMember,
 } from "@/lib/actions/tasks";
 import type { TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
+import { cn } from "cn";
 
 const FIELD_LABELS: Record<string, string> = {
   created: "Creada",
@@ -139,6 +144,25 @@ export function TaskDetailSheet({
     startTransition(() => untagTaskMember(task!.id, projectId, userId));
   }
 
+  function handleAddChecklistItem(formData: FormData) {
+    const content = String(formData.get("content") ?? "");
+    startTransition(async () => {
+      try {
+        await addChecklistItem(task!.id, projectId, content);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error inesperado.");
+      }
+    });
+  }
+
+  function handleToggleChecklistItem(itemId: string, done: boolean) {
+    startTransition(() => toggleChecklistItem(itemId, projectId, done));
+  }
+
+  function handleRemoveChecklistItem(itemId: string) {
+    startTransition(() => removeChecklistItem(itemId, projectId));
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -205,6 +229,54 @@ export function TaskDetailSheet({
             <form action={handleAddLink} className="flex gap-2">
               <Input name="url" placeholder="https://..." required className="flex-1" />
               <Input name="label" placeholder="Etiqueta" className="w-28" />
+              <Button type="submit" variant="outline" size="sm">
+                Añadir
+              </Button>
+            </form>
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-3">
+            <p className="text-body-strong text-text-primary">Checklist</p>
+            <div className="flex flex-col gap-1.5">
+              {[...task.task_checklist_items]
+                .sort((a, b) => (a.created_at < b.created_at ? -1 : 1))
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-2 rounded-md border border-border px-3 py-2"
+                  >
+                    <Checkbox
+                      checked={item.is_done}
+                      onCheckedChange={(checked) =>
+                        handleToggleChecklistItem(item.id, !!checked)
+                      }
+                    />
+                    <span
+                      className={cn(
+                        "flex-1 text-small",
+                        item.is_done ? "text-text-muted line-through" : "text-text-primary"
+                      )}
+                    >
+                      {item.content}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveChecklistItem(item.id)}
+                      className="text-text-muted hover:text-priority-urgent"
+                      aria-label="Quitar ítem"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
+              {task.task_checklist_items.length === 0 && (
+                <p className="text-small text-text-muted">Sin ítems todavía.</p>
+              )}
+            </div>
+            <form action={handleAddChecklistItem} className="flex gap-2">
+              <Input name="content" placeholder="Nuevo ítem..." required className="flex-1" />
               <Button type="submit" variant="outline" size="sm">
                 Añadir
               </Button>
