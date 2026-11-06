@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -41,6 +41,8 @@ import { TaskDetailSheet } from "@/components/task-detail-sheet";
 import { NewTaskDialog } from "@/components/new-task-dialog";
 import { ProjectStatusLabelsDialog } from "@/components/project-status-labels-dialog";
 import { updateTaskStatus } from "@/lib/actions/tasks";
+import { TASK_SELECT } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/client";
 import {
   TASK_STATUSES,
   resolveStatusLabels,
@@ -49,6 +51,64 @@ import {
   type TaskWithRelations,
 } from "@/lib/types";
 import { cn } from "cn";
+
+// Mantiene el tablero al día entre varios miembros conectados a la vez:
+// escucha altas/bajas/cambios de tareas del proyecto y refetchea solo la
+// fila afectada (con sus relaciones) para mezclarla en el estado local.
+function useRealtimeTasks(projectId: string, initialTasks: TaskWithRelations[]) {
+  const [tasks, setTasks] = useState(initialTasks);
+  // El servidor sigue siendo la fuente de verdad en cada navegación: si
+  // llega una lista nueva de props (tras revalidar), se adopta durante el
+  // render en vez de en un efecto, para no disparar un re-render extra.
+  const [syncedInitialTasks, setSyncedInitialTasks] = useState(initialTasks);
+  if (initialTasks !== syncedInitialTasks) {
+    setSyncedInitialTasks(initialTasks);
+    setTasks(initialTasks);
+  }
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`project-${projectId}-tasks`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "tasks", filter: `project_id=eq.${projectId}` },
+        (payload) => {
+          if (payload.eventType === "DELETE") {
+            const oldId = (payload.old as { id?: string }).id;
+            if (!oldId) return;
+            setTasks((prev) => prev.filter((t) => t.id !== oldId));
+            return;
+          }
+
+          const id = (payload.new as { id: string }).id;
+          supabase
+            .from("tasks")
+            .select(TASK_SELECT)
+            .eq("id", id)
+            .single()
+            .then(({ data }) => {
+              if (!data) return;
+              const fresh = data as unknown as TaskWithRelations;
+              setTasks((prev) => {
+                const exists = prev.some((t) => t.id === id);
+                return exists
+                  ? prev.map((t) => (t.id === id ? fresh : t))
+                  : [fresh, ...prev];
+              });
+            });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [projectId]);
+
+  return tasks;
+}
 
 const COLUMN_STYLES: Record<
   TaskStatus,
@@ -193,13 +253,14 @@ function KanbanColumn({
 
 export function TaskBoard({
   projectId,
-  tasks,
+  tasks: initialTasks,
   statusLabels: statusLabelsOverride,
 }: {
   projectId: string;
   tasks: TaskWithRelations[];
   statusLabels?: StatusLabels;
 }) {
+  const tasks = useRealtimeTasks(projectId, initialTasks);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);

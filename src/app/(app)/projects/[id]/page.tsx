@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TaskBoard } from "@/components/task-board";
 import { TrackProjectVisit } from "@/components/track-project-visit";
 import { ProjectSettingsTrigger } from "@/components/project-settings-trigger";
+import { TASK_SELECT } from "@/lib/queries";
 import type { Project, StatusLabels, TaskWithRelations } from "@/lib/types";
 
 export default async function ProjectDetailPage({
@@ -25,9 +26,7 @@ export default async function ProjectDetailPage({
     supabase.from("projects").select("*").eq("id", id).single(),
     supabase
       .from("tasks")
-      .select(
-        "*, assignee:profiles!tasks_assignee_id_fkey(id, full_name, email, avatar_url), author:profiles!tasks_author_id_fkey(id, full_name, email, avatar_url), task_links(*), task_tagged_members(user_id, tagged_by, tagged_at, profile:profiles!task_tagged_members_user_id_fkey(id, full_name, email, avatar_url))"
-      )
+      .select(TASK_SELECT)
       .eq("project_id", id)
       .order("created_at", { ascending: false }),
     supabase

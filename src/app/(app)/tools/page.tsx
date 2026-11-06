@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NotesList, type NoteWithProject } from "@/components/notes/notes-list";
 import { QuickCaptureForm } from "@/components/notes/quick-capture-form";
+import { NOTE_SELECT } from "@/lib/queries";
 
 export default async function ToolsPage() {
   const supabase = await createClient();
@@ -11,9 +12,7 @@ export default async function ToolsPage() {
   const [{ data: notes }, { data: projects }] = await Promise.all([
     supabase
       .from("notes")
-      .select(
-        "id, content, project_id, converted_task_id, created_by, created_at, updated_at, project:projects(id, name, icon, color), note_tagged_members(user_id, tagged_by, tagged_at, profile:profiles!note_tagged_members_user_id_fkey(id, full_name, email, avatar_url))"
-      )
+      .select(NOTE_SELECT)
       .order("created_at", { ascending: false }),
     supabase
       .from("projects")

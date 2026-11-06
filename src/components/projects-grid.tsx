@@ -16,7 +16,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { FolderPlus, LayoutGrid, List, ListFilter, Pin, Plus, Search } from "lucide-react";
+import { FolderPlus, LayoutGrid, List, ListFilter, Pin, Plus, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -33,11 +33,35 @@ import { PROJECT_STATUS_OPTIONS, STATUS_LABELS, type TaskStatus } from "@/lib/ty
 import { cn } from "cn";
 
 const VIEW_STORAGE_KEY = "valko-projects-view";
+// Las altas/bajas de miembros o proyectos de otras personas son poco
+// frecuentes acá, así que no justifican un canal de Realtime: alcanza con
+// revalidar cada tanto (pausado si la pestaña no está visible) + el botón
+// manual, que es justo lo que decidimos para esta pantalla.
+const AUTO_REFRESH_MS = 45_000;
 
 type View = "board" | "list";
 
 function isView(value: string | null): value is View {
   return value === "board" || value === "list";
+}
+
+function timeAgoLabel(ms: number) {
+  const seconds = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (seconds < 5) return "Actualizado ahora";
+  if (seconds < 60) return `Actualizado hace ${seconds}s`;
+  const minutes = Math.round(seconds / 60);
+  return `Actualizado hace ${minutes} min`;
+}
+
+function LastRefreshedLabel({ at }: { at: number }) {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 5_000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return <span className="text-caption text-text-muted">{timeAgoLabel(at)}</span>;
 }
 
 function SortableProjectCard({ project, view }: { project: ProjectCardData; view: View }) {
@@ -115,11 +139,55 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
   // (tras revalidar), se adopta durante el render en vez de en un efecto,
   // para no pisar un reordenamiento optimista con un render de más.
   const [syncedProjects, setSyncedProjects] = useState(projects);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState(() => Date.now());
   if (projects !== syncedProjects) {
     setSyncedProjects(projects);
     setItems(projects);
   }
   const [, startTransition] = useTransition();
+  const [isRefreshing, startRefresh] = useTransition();
+
+  function refresh() {
+    setLastRefreshedAt(Date.now());
+    startRefresh(() => {
+      router.refresh();
+    });
+  }
+
+  // Revalida la lista cada tanto para reflejar altas/bajas de miembros o
+  // proyectos hechas por otra persona, sin abrir un canal de Realtime
+  // (ver nota en AUTO_REFRESH_MS). Se pausa si la pestaña no está visible.
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | null = null;
+
+    function start() {
+      if (interval) return;
+      interval = setInterval(() => {
+        setLastRefreshedAt(Date.now());
+        router.refresh();
+      }, AUTO_REFRESH_MS);
+    }
+
+    function stop() {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+    }
+
+    function handleVisibility() {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    if (document.visibilityState === "visible") start();
+
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [router]);
 
   // La vista se guarda en localStorage (preferencia del dispositivo) y
   // además se puede forzar por query param (?view=list), que es como el
@@ -284,7 +352,20 @@ export function ProjectsGrid({ projects }: { projects: ProjectCardData[] }) {
           </PopoverContent>
         </Popover>
 
-        <div className="ml-auto flex items-center gap-0.5 rounded-full border border-border bg-surface p-0.5">
+        <div className="ml-auto flex items-center gap-2">
+          <LastRefreshedLabel at={lastRefreshedAt} />
+          <button
+            type="button"
+            aria-label="Refrescar proyectos"
+            onClick={refresh}
+            disabled={isRefreshing}
+            className="flex size-8 items-center justify-center rounded-full border border-border text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary disabled:opacity-60"
+          >
+            <RefreshCw className={cn("size-3.5", isRefreshing && "animate-spin")} />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-0.5 rounded-full border border-border bg-surface p-0.5">
           <button
             type="button"
             aria-label="Vista de tablero"

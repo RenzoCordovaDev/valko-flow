@@ -6,9 +6,7 @@ import type { NoteWithProject, ProjectOption } from "@/components/notes/notes-li
 import { ProjectCard } from "@/components/project-card";
 import { buildProjectCardData } from "@/lib/project-card-data";
 import { formatProjectActivity } from "@/lib/format-activity";
-
-const NOTE_SELECT =
-  "id, content, project_id, converted_task_id, created_by, created_at, updated_at, is_priority, project:projects(id, name, icon, color), note_tagged_members(user_id, tagged_by, tagged_at, profile:profiles!note_tagged_members_user_id_fkey(id, full_name, email, avatar_url))";
+import { NOTE_SELECT } from "@/lib/queries";
 
 interface TaskMentionRow {
   tagged_at: string;
