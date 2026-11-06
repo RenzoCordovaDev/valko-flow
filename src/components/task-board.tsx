@@ -44,7 +44,6 @@ import { updateTaskStatus } from "@/lib/actions/tasks";
 import {
   TASK_STATUSES,
   resolveStatusLabels,
-  type Profile,
   type StatusLabels,
   type TaskStatus,
   type TaskWithRelations,
@@ -114,14 +113,12 @@ function KanbanColumn({
   status,
   tasks,
   projectId,
-  profiles,
   statusLabels,
   onSelect,
 }: {
   status: TaskStatus;
   tasks: TaskWithRelations[];
   projectId: string;
-  profiles: Profile[];
   statusLabels: Record<TaskStatus, string>;
   onSelect: (id: string) => void;
 }) {
@@ -157,7 +154,6 @@ function KanbanColumn({
             </div>
             <NewTaskDialog
               projectId={projectId}
-              profiles={profiles}
               defaultStatus={status}
               statusLabels={statusLabels}
               trigger={
@@ -198,12 +194,10 @@ function KanbanColumn({
 export function TaskBoard({
   projectId,
   tasks,
-  profiles,
   statusLabels: statusLabelsOverride,
 }: {
   projectId: string;
   tasks: TaskWithRelations[];
-  profiles: Profile[];
   statusLabels?: StatusLabels;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -312,7 +306,7 @@ export function TaskBoard({
             <Settings2 className="size-4" />
           </Button>
 
-          <NewTaskDialog projectId={projectId} profiles={profiles} statusLabels={statusLabels} />
+          <NewTaskDialog projectId={projectId} statusLabels={statusLabels} />
         </div>
 
         <TabsContent value="kanban" className="mt-5 min-h-0">
@@ -330,7 +324,6 @@ export function TaskBoard({
                   status={status}
                   tasks={columns[status]}
                   projectId={projectId}
-                  profiles={profiles}
                   statusLabels={statusLabels}
                   onSelect={setSelectedId}
                 />
@@ -403,7 +396,6 @@ export function TaskBoard({
       <TaskDetailSheet
         task={selectedTask}
         projectId={projectId}
-        profiles={profiles}
         statusLabels={statusLabels}
         open={!!selectedTask}
         onOpenChange={(open) => !open && setSelectedId(null)}

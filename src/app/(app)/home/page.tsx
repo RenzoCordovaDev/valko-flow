@@ -41,7 +41,6 @@ export default async function HomePage() {
     { data: priorityNotes },
     { data: priorityProjectsRaw },
     { data: projects },
-    { data: profiles },
     { data: taskMentions },
     { data: noteMentions },
   ] = await Promise.all([
@@ -67,7 +66,6 @@ export default async function HomePage() {
       .select("id, name, icon, color")
       .eq("is_archived", false)
       .order("name", { ascending: true }),
-    supabase.from("profiles").select("id, full_name, email, avatar_url").order("full_name"),
     supabase
       .from("task_tagged_members")
       .select("tagged_at, task:tasks(id, title, project_id, project:projects(name))")
@@ -135,13 +133,7 @@ export default async function HomePage() {
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {notes.map((note) => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                projects={projectOptions}
-                profiles={profiles ?? []}
-                isOwner
-              />
+              <NoteCard key={note.id} note={note} projects={projectOptions} isOwner />
             ))}
           </div>
         )}

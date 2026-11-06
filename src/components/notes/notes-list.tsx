@@ -21,12 +21,10 @@ type View = "active" | "shared" | "converted";
 export function NotesList({
   notes,
   projects,
-  profiles,
   currentUserId,
 }: {
   notes: NoteWithProject[];
   projects: ProjectOption[];
-  profiles: Profile[];
   currentUserId: string;
 }) {
   const [view, setView] = useState<View>("active");
@@ -88,7 +86,6 @@ export function NotesList({
               key={note.id}
               note={note}
               projects={projects}
-              profiles={profiles}
               isOwner={note.created_by === currentUserId}
             />
           ))}

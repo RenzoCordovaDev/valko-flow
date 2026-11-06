@@ -11,14 +11,12 @@ import type { Profile, Project, ProjectLink } from "@/lib/types";
 
 export function ProjectSettingsTrigger({
   project,
-  profiles,
-  memberIds,
+  initialMembers,
   links,
   attachments,
 }: {
   project: Project;
-  profiles: Profile[];
-  memberIds: string[];
+  initialMembers: Profile[];
   links: ProjectLink[];
   attachments: ProjectAttachmentWithUrl[];
 }) {
@@ -32,8 +30,7 @@ export function ProjectSettingsTrigger({
       </Button>
       <ProjectSettingsSheet
         project={project}
-        profiles={profiles}
-        memberIds={memberIds}
+        initialMembers={initialMembers}
         links={links}
         attachments={attachments}
         open={open}

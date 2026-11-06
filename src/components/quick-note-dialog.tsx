@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { MentionTextarea } from "@/components/mention-textarea";
@@ -12,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { createClient } from "@/lib/supabase/client";
 import { createNote } from "@/lib/actions/notes";
 import type { Profile } from "@/lib/types";
 
@@ -27,22 +26,7 @@ export function QuickNoteDialog({
 }) {
   const [value, setValue] = useState("");
   const [taggedIds, setTaggedIds] = useState<string[]>([]);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [pending, startTransition] = useTransition();
-
-  // Los perfiles solo hacen falta para el buscador de "@menciones"; se
-  // cargan recién al abrir, igual que los proyectos del command palette.
-  useEffect(() => {
-    if (!open || profiles.length) return;
-    const supabase = createClient();
-    supabase
-      .from("profiles")
-      .select("id, full_name, email, avatar_url")
-      .order("full_name")
-      .then(({ data }) => {
-        if (data) setProfiles(data);
-      });
-  }, [open, profiles.length]);
 
   function handleSave() {
     const content = value.trim();
@@ -88,7 +72,6 @@ export function QuickNoteDialog({
           value={value}
           onChange={setValue}
           onMention={handleMention}
-          profiles={profiles}
           autoFocus
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {

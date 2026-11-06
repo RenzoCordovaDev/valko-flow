@@ -15,23 +15,21 @@ import type { Profile } from "@/lib/types";
 
 export function TagMembersDialog({
   noteId,
-  taggedIds,
-  profiles,
+  initialTagged,
   open,
   onOpenChange,
 }: {
   noteId: string;
-  taggedIds: string[];
-  profiles: Profile[];
+  initialTagged: Profile[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const [, startTransition] = useTransition();
 
-  function handleAdd(userId: string) {
+  function handleAdd(profile: Profile) {
     startTransition(async () => {
       try {
-        await tagNoteMember(noteId, userId);
+        await tagNoteMember(noteId, profile.id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "No se pudo etiquetar al miembro.");
       }
@@ -59,8 +57,7 @@ export function TagMembersDialog({
         </DialogHeader>
 
         <MemberTagPicker
-          profiles={profiles}
-          taggedIds={taggedIds}
+          initialTagged={initialTagged}
           onAdd={handleAdd}
           onRemove={handleRemove}
         />

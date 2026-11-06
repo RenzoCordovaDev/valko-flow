@@ -34,16 +34,14 @@ export interface ProjectAttachmentWithUrl {
 
 export function ProjectSettingsSheet({
   project,
-  profiles,
-  memberIds,
+  initialMembers,
   links,
   attachments,
   open,
   onOpenChange,
 }: {
   project: Project;
-  profiles: Profile[];
-  memberIds: string[];
+  initialMembers: Profile[];
   links: ProjectLink[];
   attachments: ProjectAttachmentWithUrl[];
   open: boolean;
@@ -65,10 +63,10 @@ export function ProjectSettingsSheet({
     });
   }
 
-  function handleAddMember(userId: string) {
+  function handleAddMember(profile: Profile) {
     startTransition(async () => {
       try {
-        await addProjectMember(project.id, userId);
+        await addProjectMember(project.id, profile.id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "No se pudo agregar al miembro.");
       }
@@ -152,8 +150,7 @@ export function ProjectSettingsSheet({
           <div className="flex flex-col gap-3">
             <p className="text-body-strong text-text-primary">Miembros</p>
             <MemberTagPicker
-              profiles={profiles}
-              taggedIds={memberIds}
+              initialTagged={initialMembers}
               onAdd={handleAddMember}
               onRemove={handleRemoveMember}
               nonRemovableIds={project.created_by ? [project.created_by] : []}

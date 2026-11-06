@@ -21,11 +21,16 @@ import {
 } from "@/lib/types";
 
 export function TaskFormFields({
-  profiles,
+  projectId,
+  assigneeProfile = null,
   defaultValues,
   statusLabels = STATUS_LABELS,
 }: {
-  profiles: Profile[];
+  projectId: string;
+  // Perfil ya conocido del responsable actual (viene de un join
+  // existente, p. ej. task.assignee); evita otra consulta solo para
+  // mostrar el valor por defecto del buscador.
+  assigneeProfile?: Profile | null;
   defaultValues?: Partial<Task>;
   // Permite mostrar las etiquetas de estado renombradas por el proyecto.
   statusLabels?: Record<string, string>;
@@ -113,8 +118,9 @@ export function TaskFormFields({
         <Label htmlFor="assignee_id">Responsable</Label>
         <MemberCombobox
           name="assignee_id"
-          profiles={profiles}
+          initialProfile={assigneeProfile}
           defaultValue={defaultValues?.assignee_id}
+          scope={{ projectId }}
         />
       </div>
 

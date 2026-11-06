@@ -13,17 +13,15 @@ import {
 } from "@/components/ui/dialog";
 import { TaskFormFields } from "@/components/task-form-fields";
 import { createTask } from "@/lib/actions/tasks";
-import type { Profile, TaskStatus } from "@/lib/types";
+import type { TaskStatus } from "@/lib/types";
 
 export function NewTaskDialog({
   projectId,
-  profiles,
   defaultStatus,
   statusLabels,
   trigger,
 }: {
   projectId: string;
-  profiles: Profile[];
   defaultStatus?: TaskStatus;
   statusLabels?: Record<string, string>;
   trigger?: React.ReactElement;
@@ -63,7 +61,7 @@ export function NewTaskDialog({
           </DialogHeader>
           <div className="py-4">
             <TaskFormFields
-              profiles={profiles}
+              projectId={projectId}
               defaultValues={defaultStatus ? { status: defaultStatus } : undefined}
               statusLabels={statusLabels}
             />

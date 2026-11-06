@@ -18,7 +18,6 @@ export default async function ProjectDetailPage({
   const [
     { data: project },
     { data: tasks },
-    { data: profiles },
     { data: members },
     { data: links },
     { data: attachments },
@@ -31,8 +30,10 @@ export default async function ProjectDetailPage({
       )
       .eq("project_id", id)
       .order("created_at", { ascending: false }),
-    supabase.from("profiles").select("id, full_name, email, avatar_url").order("full_name"),
-    supabase.from("project_members").select("user_id, role, joined_at").eq("project_id", id),
+    supabase
+      .from("project_members")
+      .select("user_id, role, joined_at, profile:profiles(id, full_name, email, avatar_url)")
+      .eq("project_id", id),
     supabase
       .from("project_links")
       .select("*")
@@ -75,8 +76,7 @@ export default async function ProjectDetailPage({
           </Link>
           <ProjectSettingsTrigger
             project={typedProject}
-            profiles={profiles ?? []}
-            memberIds={(members ?? []).map((m) => m.user_id)}
+            initialMembers={(members ?? []).map((m) => m.profile)}
             links={links ?? []}
             attachments={attachmentsWithUrl}
           />
@@ -90,7 +90,6 @@ export default async function ProjectDetailPage({
       <TaskBoard
         projectId={id}
         tasks={(tasks as unknown as TaskWithRelations[]) ?? []}
-        profiles={profiles ?? []}
         statusLabels={typedProject.status_labels}
       />
       <TrackProjectVisit projectId={id} name={project.name} />

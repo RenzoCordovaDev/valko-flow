@@ -8,7 +8,7 @@ import { MentionTextarea } from "@/components/mention-textarea";
 import { createNote } from "@/lib/actions/notes";
 import type { Profile } from "@/lib/types";
 
-export function QuickCaptureForm({ profiles }: { profiles: Profile[] }) {
+export function QuickCaptureForm() {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [taggedIds, setTaggedIds] = useState<string[]>([]);
@@ -43,7 +43,6 @@ export function QuickCaptureForm({ profiles }: { profiles: Profile[] }) {
         value={value}
         onChange={setValue}
         onMention={handleMention}
-        profiles={profiles}
         onKeyDown={(e) => {
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
             e.preventDefault();

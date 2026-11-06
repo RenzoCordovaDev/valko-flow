@@ -22,7 +22,7 @@ import {
   tagTaskMember,
   untagTaskMember,
 } from "@/lib/actions/tasks";
-import type { Profile, TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
+import type { TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
 
 const FIELD_LABELS: Record<string, string> = {
   created: "Creada",
@@ -39,14 +39,12 @@ const FIELD_LABELS: Record<string, string> = {
 export function TaskDetailSheet({
   task,
   projectId,
-  profiles,
   statusLabels,
   open,
   onOpenChange,
 }: {
   task: TaskWithRelations | null;
   projectId: string;
-  profiles: Profile[];
   statusLabels?: Record<string, string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -127,10 +125,10 @@ export function TaskDetailSheet({
     });
   }
 
-  function handleTagMember(userId: string) {
+  function handleTagMember(profile: { id: string }) {
     startTransition(async () => {
       try {
-        await tagTaskMember(task!.id, projectId, userId);
+        await tagTaskMember(task!.id, projectId, profile.id);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
       }
@@ -154,7 +152,12 @@ export function TaskDetailSheet({
             action={handleUpdate}
             className="flex flex-col gap-4"
           >
-            <TaskFormFields profiles={profiles} defaultValues={task} statusLabels={statusLabels} />
+            <TaskFormFields
+              projectId={projectId}
+              assigneeProfile={task.assignee}
+              defaultValues={task}
+              statusLabels={statusLabels}
+            />
             {error && <p className="text-small text-priority-urgent">{error}</p>}
             <div className="flex items-center justify-between">
               <Button type="submit" disabled={pending}>
@@ -213,10 +216,10 @@ export function TaskDetailSheet({
           <div className="flex flex-col gap-3">
             <p className="text-body-strong text-text-primary">Miembros etiquetados</p>
             <MemberTagPicker
-              profiles={profiles}
-              taggedIds={task.task_tagged_members.map((t) => t.user_id)}
+              initialTagged={task.task_tagged_members.map((t) => t.profile)}
               onAdd={handleTagMember}
               onRemove={handleUntagMember}
+              scope={{ projectId }}
             />
           </div>
 

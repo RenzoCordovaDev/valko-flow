@@ -8,7 +8,7 @@ export default async function ToolsPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: notes }, { data: projects }, { data: profiles }] = await Promise.all([
+  const [{ data: notes }, { data: projects }] = await Promise.all([
     supabase
       .from("notes")
       .select(
@@ -20,7 +20,6 @@ export default async function ToolsPage() {
       .select("id, name, icon, color")
       .eq("is_archived", false)
       .order("name", { ascending: true }),
-    supabase.from("profiles").select("id, full_name, email, avatar_url").order("full_name"),
   ]);
 
   return (
@@ -33,12 +32,11 @@ export default async function ToolsPage() {
         </p>
       </div>
 
-      <QuickCaptureForm profiles={profiles ?? []} />
+      <QuickCaptureForm />
 
       <NotesList
         notes={(notes as unknown as NoteWithProject[]) ?? []}
         projects={projects ?? []}
-        profiles={profiles ?? []}
         currentUserId={user?.id ?? ""}
       />
     </div>

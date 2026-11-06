@@ -50,12 +50,10 @@ function renderNoteContent(content: string, taggedProfiles: Profile[]) {
 export function NoteCard({
   note,
   projects,
-  profiles,
   isOwner,
 }: {
   note: NoteWithProject;
   projects: ProjectOption[];
-  profiles: Profile[];
   isOwner: boolean;
 }) {
   const { pending, convert, remove, togglePriority } = useNoteActions(note);
@@ -177,8 +175,7 @@ export function NoteCard({
           />
           <TagMembersDialog
             noteId={note.id}
-            taggedIds={note.note_tagged_members.map((t) => t.user_id)}
-            profiles={profiles}
+            initialTagged={taggedProfiles}
             open={tagOpen}
             onOpenChange={setTagOpen}
           />
