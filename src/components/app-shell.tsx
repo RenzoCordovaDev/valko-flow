@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, LayoutGrid, ListChecks, Settings, Wrench } from "lucide-react";
+import { BarChart3, Home, LayoutGrid, ListChecks, Settings, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationsButton } from "@/components/notifications-button";
@@ -24,6 +24,7 @@ import {
 import { cn } from "cn";
 
 const NAV_ITEMS = [
+  { href: "/home", label: "Inicio", icon: Home },
   { href: "/projects", label: "Proyectos", icon: LayoutGrid },
   { href: "/tools", label: "Herramientas", icon: Wrench },
 ];
@@ -55,7 +56,7 @@ export function AppShell({
     <div className="flex h-screen overflow-hidden bg-background">
       <aside className="hidden w-[72px] shrink-0 flex-col items-center gap-1 bg-rail-bg py-4 sm:flex">
         <Link
-          href="/projects"
+          href="/home"
           className="mb-4 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-pressed text-base font-bold text-white shadow-lg shadow-brand/30"
         >
           V

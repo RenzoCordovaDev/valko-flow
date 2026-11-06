@@ -30,7 +30,7 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    router.replace("/projects");
+    router.replace("/home");
     router.refresh();
   }
 

@@ -134,6 +134,21 @@ export async function toggleProjectPin(projectId: string, pinned: boolean) {
   revalidatePath("/projects");
 }
 
+export async function toggleProjectPriority(projectId: string, priority: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update({ is_priority: priority })
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/projects");
+  revalidatePath("/home");
+}
+
 export async function duplicateProject(projectId: string) {
   const supabase = await createClient();
   const {

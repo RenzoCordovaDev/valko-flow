@@ -138,6 +138,21 @@ export async function convertNoteToTask(noteId: string, projectId: string) {
   return { taskId: task.id as string };
 }
 
+export async function toggleNotePriority(noteId: string, priority: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("notes")
+    .update({ is_priority: priority })
+    .eq("id", noteId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/tools");
+  revalidatePath("/home");
+}
+
 export async function tagNoteMember(noteId: string, userId: string) {
   const supabase = await createClient();
   const {

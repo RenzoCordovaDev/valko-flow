@@ -5,6 +5,7 @@ import {
   Archive,
   ChevronRight,
   Copy,
+  Flame,
   MoreVertical,
   Pencil,
   Pin,
@@ -28,8 +29,17 @@ import { cn } from "cn";
 import type { ProjectCardData } from "@/components/project-card";
 
 export function ProjectListRow({ project }: { project: ProjectCardData }) {
-  const { pending, statusLabels, go, togglePin, changeStatus, duplicate, archive, remove } =
-    useProjectActions(project);
+  const {
+    pending,
+    statusLabels,
+    go,
+    togglePin,
+    togglePriority,
+    changeStatus,
+    duplicate,
+    archive,
+    remove,
+  } = useProjectActions(project);
   const [editOpen, setEditOpen] = useState(false);
   const { Icon, tint, text } = resolveProjectVisual(project);
 
@@ -51,7 +61,12 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-body-strong text-text-primary">{project.name}</p>
+        <p className="flex items-center gap-1.5 truncate text-body-strong text-text-primary">
+          {project.is_priority && (
+            <Flame className="size-3.5 shrink-0 fill-current text-priority-urgent" />
+          )}
+          <span className="truncate">{project.name}</span>
+        </p>
         <p className="hidden truncate text-caption text-text-muted sm:block">
           {project.description || "Sin descripción"}
         </p>
@@ -126,6 +141,10 @@ export function ProjectListRow({ project }: { project: ProjectCardData }) {
             <DropdownMenuItem onClick={() => togglePin()}>
               <Pin className="size-3.5" />
               {project.is_pinned ? "Desanclar" : "Anclar"}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => togglePriority()}>
+              <Flame className="size-3.5" />
+              {project.is_priority ? "Quitar foco principal" : "Marcar como foco principal"}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={duplicate}>
               <Copy className="size-3.5" />

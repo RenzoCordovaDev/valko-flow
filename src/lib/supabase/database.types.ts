@@ -64,6 +64,7 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          is_priority: boolean
           project_id: string | null
           updated_at: string
         }
@@ -73,6 +74,7 @@ export type Database = {
           created_at?: string
           created_by: string
           id?: string
+          is_priority?: boolean
           project_id?: string | null
           updated_at?: string
         }
@@ -82,6 +84,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          is_priority?: boolean
           project_id?: string | null
           updated_at?: string
         }
@@ -253,6 +256,7 @@ export type Database = {
           id: string
           is_archived: boolean
           is_pinned: boolean
+          is_priority: boolean
           name: string
           position: number
           status: Database["public"]["Enums"]["task_status"]
@@ -268,6 +272,7 @@ export type Database = {
           id?: string
           is_archived?: boolean
           is_pinned?: boolean
+          is_priority?: boolean
           name: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]
@@ -283,6 +288,7 @@ export type Database = {
           id?: string
           is_archived?: boolean
           is_pinned?: boolean
+          is_priority?: boolean
           name?: string
           position?: number
           status?: Database["public"]["Enums"]["task_status"]

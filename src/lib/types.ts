@@ -57,6 +57,7 @@ export interface Project {
   icon: string | null;
   color: string | null;
   is_pinned: boolean;
+  is_priority: boolean;
   is_archived: boolean;
   position: number;
   status: TaskStatus;
@@ -171,6 +172,7 @@ export interface Note {
   content: string;
   project_id: string | null;
   converted_task_id: string | null;
+  is_priority: boolean;
   created_by: string;
   created_at: string;
   updated_at: string;

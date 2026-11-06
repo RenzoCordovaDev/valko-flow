@@ -2,12 +2,27 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { convertNoteToTask, deleteNote } from "@/lib/actions/notes";
+import { convertNoteToTask, deleteNote, toggleNotePriority } from "@/lib/actions/notes";
 
 // Centraliza las acciones de nota (convertir en tarea, eliminar) que usa
 // NoteCard, siguiendo el mismo patrón que useProjectActions.
-export function useNoteActions(note: { id: string; project_id: string | null }) {
+export function useNoteActions(note: {
+  id: string;
+  project_id: string | null;
+  is_priority: boolean;
+}) {
   const [pending, startTransition] = useTransition();
+
+  function togglePriority(e?: { stopPropagation: () => void }) {
+    e?.stopPropagation();
+    startTransition(async () => {
+      try {
+        await toggleNotePriority(note.id, !note.is_priority);
+      } catch {
+        toast.error("No se pudo actualizar la prioridad.");
+      }
+    });
+  }
 
   function convert(projectName: string) {
     if (!note.project_id) return;
@@ -36,5 +51,5 @@ export function useNoteActions(note: { id: string; project_id: string | null }) 
     });
   }
 
-  return { pending, convert, remove };
+  return { pending, convert, remove, togglePriority };
 }

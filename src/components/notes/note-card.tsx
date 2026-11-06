@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, FolderInput, MoreVertical, Tag, Trash2, Workflow } from "lucide-react";
+import { CheckCircle2, Flame, FolderInput, MoreVertical, Tag, Trash2, Workflow } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,7 +58,7 @@ export function NoteCard({
   profiles: Profile[];
   isOwner: boolean;
 }) {
-  const { pending, convert, remove } = useNoteActions(note);
+  const { pending, convert, remove, togglePriority } = useNoteActions(note);
   const [associateOpen, setAssociateOpen] = useState(false);
   const [tagOpen, setTagOpen] = useState(false);
   const converted = !!note.converted_task_id;
@@ -68,7 +68,8 @@ export function NoteCard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm transition-opacity",
+        "flex flex-col gap-3 rounded-2xl border border-l-4 border-border bg-surface p-4 shadow-sm transition-opacity",
+        note.is_priority ? "border-l-priority-urgent" : "border-l-transparent",
         (pending || converted) && "opacity-70"
       )}
     >
@@ -78,7 +79,23 @@ export function NoteCard({
         </p>
 
         {isOwner && (
-          <DropdownMenu>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => togglePriority()}
+              aria-label={note.is_priority ? "Quitar prioridad" : "Marcar como importante"}
+              aria-pressed={note.is_priority}
+              className={cn(
+                "flex size-7 items-center justify-center rounded-md transition-colors",
+                note.is_priority
+                  ? "bg-priority-urgent/10 text-priority-urgent"
+                  : "text-text-muted hover:bg-surface-secondary hover:text-text-primary"
+              )}
+            >
+              <Flame className={cn("size-3.5", note.is_priority && "fill-current")} />
+            </button>
+
+            <DropdownMenu>
             <DropdownMenuTrigger className="flex size-7 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary">
               <MoreVertical className="size-3.5" />
             </DropdownMenuTrigger>
@@ -98,13 +115,18 @@ export function NoteCard({
                 <Tag className="size-3.5" />
                 Etiquetar miembros
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => togglePriority()}>
+                <Flame className="size-3.5" />
+                {note.is_priority ? "Quitar prioridad" : "Marcar como importante"}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={remove}>
                 <Trash2 className="size-3.5" />
                 Eliminar
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+            </DropdownMenu>
+          </div>
         )}
       </div>
 

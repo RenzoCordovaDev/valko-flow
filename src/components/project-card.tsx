@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Clock,
   Copy,
+  Flame,
   MoreVertical,
   Pencil,
   Pin,
@@ -53,8 +54,17 @@ export function ProjectCard({
   dragHandleProps?: Record<string, unknown>;
   isDragging?: boolean;
 }) {
-  const { pending, statusLabels, go, togglePin, changeStatus, duplicate, archive, remove } =
-    useProjectActions(project);
+  const {
+    pending,
+    statusLabels,
+    go,
+    togglePin,
+    togglePriority,
+    changeStatus,
+    duplicate,
+    archive,
+    remove,
+  } = useProjectActions(project);
   const [editOpen, setEditOpen] = useState(false);
   const { Icon, tint, text } = resolveProjectVisual(project);
 
@@ -84,7 +94,8 @@ export function ProjectCard({
         if (e.key === "Enter") go();
       }}
       className={cn(
-        "group flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
+        "group flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-l-4 border-border bg-surface p-5 shadow-sm transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md",
+        project.is_priority ? "border-l-priority-urgent" : "border-l-transparent",
         isDragging && "z-10 scale-[1.03] rotate-1 opacity-80 shadow-2xl",
         pending && "opacity-60"
       )}
@@ -104,6 +115,22 @@ export function ProjectCard({
 
         <div className="flex shrink-0 items-center gap-1">
           <StatusBadge status={project.status} label={statusLabels[project.status]} variant="dot" />
+
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={togglePriority}
+            aria-label={project.is_priority ? "Quitar foco principal" : "Marcar como foco principal"}
+            aria-pressed={project.is_priority}
+            className={cn(
+              "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
+              project.is_priority
+                ? "bg-priority-urgent/10 text-priority-urgent"
+                : "text-text-muted hover:bg-surface-secondary hover:text-text-primary"
+            )}
+          >
+            <Flame className={cn("size-3.5", project.is_priority && "fill-current")} />
+          </button>
 
           <button
             type="button"
@@ -138,6 +165,10 @@ export function ProjectCard({
               <DropdownMenuItem onClick={() => togglePin()}>
                 <Pin className="size-3.5" />
                 {project.is_pinned ? "Desanclar" : "Anclar"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => togglePriority()}>
+                <Flame className="size-3.5" />
+                {project.is_priority ? "Quitar foco principal" : "Marcar como foco principal"}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={duplicate}>
                 <Copy className="size-3.5" />

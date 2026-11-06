@@ -8,6 +8,7 @@ import {
   duplicateProject,
   setProjectArchived,
   toggleProjectPin,
+  toggleProjectPriority,
   updateProjectStatus,
 } from "@/lib/actions/projects";
 import { resolveStatusLabels, type StatusLabels, type TaskStatus } from "@/lib/types";
@@ -19,6 +20,7 @@ export function useProjectActions(project: {
   id: string;
   name: string;
   is_pinned: boolean;
+  is_priority: boolean;
   status_labels: StatusLabels;
 }) {
   const router = useRouter();
@@ -36,6 +38,17 @@ export function useProjectActions(project: {
         await toggleProjectPin(project.id, !project.is_pinned);
       } catch {
         toast.error("No se pudo actualizar el anclado.");
+      }
+    });
+  }
+
+  function togglePriority(e?: { stopPropagation: () => void }) {
+    e?.stopPropagation();
+    startTransition(async () => {
+      try {
+        await toggleProjectPriority(project.id, !project.is_priority);
+      } catch {
+        toast.error("No se pudo actualizar el foco principal.");
       }
     });
   }
@@ -85,5 +98,15 @@ export function useProjectActions(project: {
     });
   }
 
-  return { pending, statusLabels, go, togglePin, changeStatus, duplicate, archive, remove };
+  return {
+    pending,
+    statusLabels,
+    go,
+    togglePin,
+    togglePriority,
+    changeStatus,
+    duplicate,
+    archive,
+    remove,
+  };
 }
