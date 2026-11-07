@@ -88,6 +88,7 @@ export default async function ProjectDetailPage({
 
       <TaskBoard
         projectId={id}
+        projectName={project.name}
         tasks={(tasks as unknown as TaskWithRelations[]) ?? []}
         statusLabels={typedProject.status_labels}
       />

@@ -136,6 +136,29 @@ export async function addTaskLink(
   revalidatePath(`/projects/${projectId}`);
 }
 
+export async function updateTaskLink(
+  linkId: string,
+  projectId: string,
+  formData: FormData
+) {
+  const url = String(formData.get("url") ?? "").trim();
+  if (!url) {
+    throw new Error("La URL es obligatoria.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("task_links")
+    .update({ url, label: nullable(formData.get("label")) })
+    .eq("id", linkId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
 export async function removeTaskLink(
   linkId: string,
   projectId: string
@@ -173,6 +196,25 @@ export async function toggleChecklistItem(itemId: string, projectId: string, isD
   const { error } = await supabase
     .from("task_checklist_items")
     .update({ is_done: isDone })
+    .eq("id", itemId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function updateChecklistItemContent(itemId: string, projectId: string, content: string) {
+  const trimmed = content.trim();
+  if (!trimmed) {
+    throw new Error("El ítem no puede estar vacío.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("task_checklist_items")
+    .update({ content: trimmed })
     .eq("id", itemId);
 
   if (error) {

@@ -253,10 +253,12 @@ function KanbanColumn({
 
 export function TaskBoard({
   projectId,
+  projectName,
   tasks: initialTasks,
   statusLabels: statusLabelsOverride,
 }: {
   projectId: string;
+  projectName: string;
   tasks: TaskWithRelations[];
   statusLabels?: StatusLabels;
 }) {
@@ -457,6 +459,7 @@ export function TaskBoard({
       <TaskDetailSheet
         task={selectedTask}
         projectId={projectId}
+        projectName={projectName}
         statusLabels={statusLabels}
         open={!!selectedTask}
         onOpenChange={(open) => !open && setSelectedId(null)}
