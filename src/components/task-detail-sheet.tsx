@@ -609,7 +609,7 @@ export function TaskDetailSheet({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         showCloseButton={false}
-        className="flex flex-col gap-0 overflow-hidden p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-5xl"
+        className="flex flex-col gap-0 overflow-hidden p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[683px]"
       >
         <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-border bg-surface px-5 pt-5 pb-4">
           <div className="flex items-center justify-between gap-2">
