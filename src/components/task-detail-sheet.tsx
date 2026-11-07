@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import {
   CalendarCheck,
   CalendarDays,
@@ -102,6 +103,42 @@ const CHIP_TONE_CLASSES: Record<DateChipTone, string> = {
   warning: "bg-status-blocked-bg text-status-blocked-text",
   info: "bg-brand-subtle text-brand",
 };
+
+// Un insert local (Supabase cerca) puede resolver en pocos milisegundos,
+// demasiado rápido para que el loader del botón se perciba. "finish" se
+// agenda para que el loader quede visible al menos este tiempo desde que
+// arrancó, aunque el dato ya haya llegado antes.
+const MIN_PENDING_MS = 400;
+
+function useAddingIndicator() {
+  const [pending, setPending] = useState(false);
+  const startedAtRef = useRef(0);
+
+  function begin() {
+    startedAtRef.current = Date.now();
+    // Se llama desde un <form action={fn}>, que React envuelve en una
+    // transición implícita: sin flushSync, este setState quedaría agrupado
+    // (baja prioridad) con el que lo apaga después y nunca llegaría a
+    // pintarse una vez solo. flushSync fuerza a mostrarlo de inmediato.
+    flushSync(() => setPending(true));
+  }
+
+  function finish() {
+    const remaining = MIN_PENDING_MS - (Date.now() - startedAtRef.current);
+    if (remaining > 0) {
+      setTimeout(() => setPending(false), remaining);
+    } else {
+      setPending(false);
+    }
+  }
+
+  // Para errores u otros cortes donde no tiene sentido esperar el mínimo.
+  function reset() {
+    setPending(false);
+  }
+
+  return { pending, begin, finish, reset };
+}
 
 function initialOf(profile: Profile | null | undefined) {
   return (profile?.full_name || profile?.email || "?").charAt(0).toUpperCase();
@@ -327,9 +364,9 @@ export function TaskDetailSheet({
   const [historyOpen, setHistoryOpen] = useState(true);
   const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
   const [editingChecklistId, setEditingChecklistId] = useState<string | null>(null);
-  const [addingChecklist, setAddingChecklist] = useState(false);
-  const [addingLink, setAddingLink] = useState(false);
-  const [addingComment, setAddingComment] = useState(false);
+  const checklistAdding = useAddingIndicator();
+  const linkAdding = useAddingIndicator();
+  const commentAdding = useAddingIndicator();
 
   // Al cambiar de tarea (no en cada refetch de la misma tarea) vuelve al
   // modo vista: evita que una actualización en vivo (realtime) saque al
@@ -342,9 +379,9 @@ export function TaskDetailSheet({
     setDirty(false);
     setEditingLinkId(null);
     setEditingChecklistId(null);
-    setAddingChecklist(false);
-    setAddingLink(false);
-    setAddingComment(false);
+    checklistAdding.reset();
+    linkAdding.reset();
+    commentAdding.reset();
   }
 
   // El botón de "Añadir" muestra el loader hasta que el ítem realmente
@@ -356,13 +393,13 @@ export function TaskDetailSheet({
   );
   if (task && task.task_checklist_items !== syncedChecklistItems) {
     setSyncedChecklistItems(task.task_checklist_items);
-    setAddingChecklist(false);
+    checklistAdding.finish();
   }
 
   const [syncedTaskLinks, setSyncedTaskLinks] = useState(task?.task_links ?? null);
   if (task && task.task_links !== syncedTaskLinks) {
     setSyncedTaskLinks(task.task_links);
-    setAddingLink(false);
+    linkAdding.finish();
   }
 
   useEffect(() => {
@@ -412,7 +449,7 @@ export function TaskDetailSheet({
       .then(({ data }) => {
         if (cancelled || !data) return;
         setComments(data);
-        setAddingComment(false);
+        commentAdding.finish();
         const ids = [...new Set(data.map((c) => c.author_id).filter(Boolean))] as string[];
         if (ids.length) {
           supabase
@@ -429,6 +466,9 @@ export function TaskDetailSheet({
     return () => {
       cancelled = true;
     };
+    // commentAdding se recrea en cada render (sus métodos no son estables),
+    // incluirlo dispararía este efecto de más; solo importa [open, task].
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, task]);
 
   if (!task) return null;
@@ -468,13 +508,13 @@ export function TaskDetailSheet({
   }
 
   function handleAddLink(formData: FormData) {
-    setAddingLink(true);
+    linkAdding.begin();
     startTransition(async () => {
       try {
         await addTaskLink(task!.id, projectId, formData);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
-        setAddingLink(false);
+        linkAdding.reset();
       }
     });
   }
@@ -506,13 +546,13 @@ export function TaskDetailSheet({
 
   function handleAddChecklistItem(formData: FormData) {
     const content = String(formData.get("content") ?? "");
-    setAddingChecklist(true);
+    checklistAdding.begin();
     startTransition(async () => {
       try {
         await addChecklistItem(task!.id, projectId, content);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
-        setAddingChecklist(false);
+        checklistAdding.reset();
       }
     });
   }
@@ -538,13 +578,13 @@ export function TaskDetailSheet({
 
   function handleAddComment(formData: FormData) {
     const content = String(formData.get("content") ?? "");
-    setAddingComment(true);
+    commentAdding.begin();
     startTransition(async () => {
       try {
         await addTaskComment(task!.id, projectId, content);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
-        setAddingComment(false);
+        commentAdding.reset();
       }
     });
   }
@@ -785,8 +825,8 @@ export function TaskDetailSheet({
               </div>
               <form action={handleAddChecklistItem} className="flex gap-2">
                 <Input name="content" placeholder="Nuevo ítem..." required className="flex-1" />
-                <Button type="submit" variant="outline" size="sm" disabled={addingChecklist}>
-                  {addingChecklist && <Loader2 className="size-3.5 animate-spin" />}
+                <Button type="submit" variant="outline" size="sm" disabled={checklistAdding.pending}>
+                  {checklistAdding.pending && <Loader2 className="size-3.5 animate-spin" />}
                   Añadir
                 </Button>
               </form>
@@ -817,8 +857,8 @@ export function TaskDetailSheet({
               <form action={handleAddLink} className="flex gap-2">
                 <Input name="url" placeholder="https://..." required className="flex-[3]" />
                 <Input name="label" placeholder="Etiqueta" className="flex-[2]" />
-                <Button type="submit" variant="outline" size="sm" disabled={addingLink}>
-                  {addingLink && <Loader2 className="size-3.5 animate-spin" />}
+                <Button type="submit" variant="outline" size="sm" disabled={linkAdding.pending}>
+                  {linkAdding.pending && <Loader2 className="size-3.5 animate-spin" />}
                   Añadir
                 </Button>
               </form>
@@ -837,8 +877,8 @@ export function TaskDetailSheet({
                   required
                   className="border-none bg-transparent px-0.5 shadow-none focus-visible:ring-0"
                 />
-                <Button type="submit" variant="default" size="sm" className="self-end" disabled={addingComment}>
-                  {addingComment && <Loader2 className="size-3.5 animate-spin" />}
+                <Button type="submit" variant="default" size="sm" className="self-end" disabled={commentAdding.pending}>
+                  {commentAdding.pending && <Loader2 className="size-3.5 animate-spin" />}
                   Comentar
                 </Button>
               </form>
