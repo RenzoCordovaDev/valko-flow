@@ -3,7 +3,7 @@ import { Flame, Pin, Tag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { NoteCard } from "@/components/notes/note-card";
 import type { NoteWithProject, ProjectOption } from "@/components/notes/notes-list";
-import { ProjectCard } from "@/components/project-card";
+import { ProjectListRow } from "@/components/project-list-row";
 import { buildProjectCardData } from "@/lib/project-card-data";
 import { formatProjectActivity } from "@/lib/format-activity";
 import { NOTE_SELECT } from "@/lib/queries";
@@ -154,9 +154,9 @@ export default async function HomePage() {
             Anclá un proyecto desde Proyectos para verlo acá.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-2">
             {projectCards.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectListRow key={project.id} project={project} />
             ))}
           </div>
         )}
