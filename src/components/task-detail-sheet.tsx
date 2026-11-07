@@ -61,6 +61,7 @@ import {
 } from "@/lib/actions/tasks";
 import { formatProjectActivity } from "@/lib/format-activity";
 import { formatTaskDate, getTaskDateChips, type DateChipTone } from "@/lib/task-date-context";
+import { renderInlineMarkdown } from "@/lib/inline-markdown";
 import {
   CRITICALITY_LABELS,
   PRIORITY_LABELS,
@@ -655,9 +656,9 @@ export function TaskDetailSheet({
             <div className="flex flex-col gap-2">
               <h2 className="text-h2 font-semibold break-words text-text-primary">{task.title}</h2>
               {task.description && (
-                <p className="whitespace-pre-wrap text-small text-text-secondary">
-                  {task.description}
-                </p>
+                <div className="flex flex-col gap-1 text-small text-text-secondary [&_a]:break-all [&_ol]:flex [&_ol]:flex-col [&_ul]:flex [&_ul]:flex-col">
+                  {renderInlineMarkdown(task.description)}
+                </div>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 text-small font-medium text-text-secondary">

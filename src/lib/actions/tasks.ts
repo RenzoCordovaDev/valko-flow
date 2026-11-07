@@ -24,25 +24,30 @@ export async function createTask(projectId: string, formData: FormData) {
     throw new Error("No autenticado.");
   }
 
-  const { error } = await supabase.from("tasks").insert({
-    project_id: projectId,
-    title,
-    description: nullable(formData.get("description")),
-    status: (formData.get("status") as TaskStatus) || "new",
-    priority: (formData.get("priority") as TaskPriority) || "medium",
-    criticality: (formData.get("criticality") as TaskCriticality) || "medium",
-    assignee_id: nullable(formData.get("assignee_id")),
-    author_id: user.id,
-    start_date: nullable(formData.get("start_date")),
-    due_date: nullable(formData.get("due_date")),
-    commitment_date: nullable(formData.get("commitment_date")),
-  });
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert({
+      project_id: projectId,
+      title,
+      description: nullable(formData.get("description")),
+      status: (formData.get("status") as TaskStatus) || "new",
+      priority: (formData.get("priority") as TaskPriority) || "medium",
+      criticality: (formData.get("criticality") as TaskCriticality) || "medium",
+      assignee_id: nullable(formData.get("assignee_id")),
+      author_id: user.id,
+      start_date: nullable(formData.get("start_date")),
+      due_date: nullable(formData.get("due_date")),
+      commitment_date: nullable(formData.get("commitment_date")),
+    })
+    .select("id")
+    .single();
 
   if (error) {
     throw new Error(error.message);
   }
 
   revalidatePath(`/projects/${projectId}`);
+  return { id: data.id as string };
 }
 
 export async function updateTaskStatus(

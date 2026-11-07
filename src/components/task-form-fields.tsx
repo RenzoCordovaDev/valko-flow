@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { CalendarCheck, CalendarDays, Flag } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ValueSelect } from "@/components/value-select";
 import { DatePickerField } from "@/components/date-picker-field";
 import { MemberCombobox } from "@/components/member-picker";
+import { TitleField, DescriptionField } from "@/components/task-text-fields";
 import { STATUS_CLASSES } from "@/components/status-badge";
 import { PRIORITY_CLASSES, PRIORITY_DOT_CLASSES } from "@/components/priority-badge";
 import { CRITICALITY_CLASSES, CRITICALITY_DOT_CLASSES } from "@/components/criticality-badge";
@@ -23,6 +22,116 @@ import {
   type Profile,
   type Task,
 } from "@/lib/types";
+
+// Fila Estado/Prioridad/Criticidad: la comparten TaskFormFields (editar) y
+// NewTaskDialog (crear), que tienen layouts distintos alrededor pero el
+// mismo grupo de campos — así no se duplica la lógica de cada ValueSelect.
+export function TaskClassificationFields({
+  status,
+  onStatusChange,
+  priority,
+  onPriorityChange,
+  criticality,
+  onCriticalityChange,
+  statusLabels = STATUS_LABELS,
+}: {
+  status: TaskStatus;
+  onStatusChange: (value: TaskStatus) => void;
+  priority: TaskPriority;
+  onPriorityChange: (value: TaskPriority) => void;
+  criticality: TaskCriticality;
+  onCriticalityChange: (value: TaskCriticality) => void;
+  statusLabels?: Record<string, string>;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="status">Estado</Label>
+        <ValueSelect
+          id="status"
+          name="status"
+          value={status}
+          onValueChange={(value) => onStatusChange(value as TaskStatus)}
+          triggerClassName={STATUS_CLASSES[status]}
+          options={TASK_STATUSES.map((s) => ({
+            value: s,
+            label: statusLabels[s],
+            dotClassName: STATUS_ACCENT_BG[s],
+          }))}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="priority">Prioridad</Label>
+        <ValueSelect
+          id="priority"
+          name="priority"
+          value={priority}
+          onValueChange={(value) => onPriorityChange(value as TaskPriority)}
+          triggerClassName={PRIORITY_CLASSES[priority]}
+          options={TASK_PRIORITIES.map((p) => ({
+            value: p,
+            label: PRIORITY_LABELS[p],
+            dotClassName: PRIORITY_DOT_CLASSES[p],
+          }))}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="criticality">Criticidad</Label>
+        <ValueSelect
+          id="criticality"
+          name="criticality"
+          value={criticality}
+          onValueChange={(value) => onCriticalityChange(value as TaskCriticality)}
+          triggerClassName={CRITICALITY_CLASSES[criticality]}
+          options={TASK_CRITICALITIES.map((c) => ({
+            value: c,
+            label: CRITICALITY_LABELS[c],
+            dotClassName: CRITICALITY_DOT_CLASSES[c],
+          }))}
+        />
+      </div>
+    </div>
+  );
+}
+
+// Fila de las 3 fechas: también compartida entre editar y crear.
+export function TaskPlanningFields({
+  startDate,
+  dueDate,
+  commitmentDate,
+}: {
+  startDate?: string | null;
+  dueDate?: string | null;
+  commitmentDate?: string | null;
+}) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <DatePickerField
+        icon={CalendarDays}
+        label="Fecha inicio"
+        name="start_date"
+        defaultValue={startDate}
+        className="w-full max-w-56"
+      />
+      <DatePickerField
+        icon={CalendarCheck}
+        label="Fecha fin"
+        name="due_date"
+        defaultValue={dueDate}
+        className="w-full max-w-56"
+      />
+      <DatePickerField
+        icon={Flag}
+        label="Fecha compromiso"
+        name="commitment_date"
+        defaultValue={commitmentDate}
+        className="w-full max-w-56"
+      />
+    </div>
+  );
+}
 
 export function TaskFormFields({
   projectId,
@@ -47,70 +156,18 @@ export function TaskFormFields({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="title">Título</Label>
-        <Input id="title" name="title" required defaultValue={defaultValues?.title ?? ""} autoFocus />
-      </div>
+      <TitleField defaultValue={defaultValues?.title ?? ""} />
+      <DescriptionField defaultValue={defaultValues?.description ?? ""} />
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="description">Descripción</Label>
-        <Textarea
-          id="description"
-          name="description"
-          rows={3}
-          defaultValue={defaultValues?.description ?? ""}
-        />
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="status">Estado</Label>
-          <ValueSelect
-            id="status"
-            name="status"
-            value={status}
-            onValueChange={(value) => setStatus(value as TaskStatus)}
-            triggerClassName={STATUS_CLASSES[status]}
-            options={TASK_STATUSES.map((s) => ({
-              value: s,
-              label: statusLabels[s],
-              dotClassName: STATUS_ACCENT_BG[s],
-            }))}
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="priority">Prioridad</Label>
-          <ValueSelect
-            id="priority"
-            name="priority"
-            value={priority}
-            onValueChange={(value) => setPriority(value as TaskPriority)}
-            triggerClassName={PRIORITY_CLASSES[priority]}
-            options={TASK_PRIORITIES.map((p) => ({
-              value: p,
-              label: PRIORITY_LABELS[p],
-              dotClassName: PRIORITY_DOT_CLASSES[p],
-            }))}
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="criticality">Criticidad</Label>
-          <ValueSelect
-            id="criticality"
-            name="criticality"
-            value={criticality}
-            onValueChange={(value) => setCriticality(value as TaskCriticality)}
-            triggerClassName={CRITICALITY_CLASSES[criticality]}
-            options={TASK_CRITICALITIES.map((c) => ({
-              value: c,
-              label: CRITICALITY_LABELS[c],
-              dotClassName: CRITICALITY_DOT_CLASSES[c],
-            }))}
-          />
-        </div>
-      </div>
+      <TaskClassificationFields
+        status={status}
+        onStatusChange={setStatus}
+        priority={priority}
+        onPriorityChange={setPriority}
+        criticality={criticality}
+        onCriticalityChange={setCriticality}
+        statusLabels={statusLabels}
+      />
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="assignee_id">Responsable</Label>
@@ -122,29 +179,11 @@ export function TaskFormFields({
         />
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <DatePickerField
-          icon={CalendarDays}
-          label="Fecha inicio"
-          name="start_date"
-          defaultValue={defaultValues?.start_date}
-          className="w-full max-w-56"
-        />
-        <DatePickerField
-          icon={CalendarCheck}
-          label="Fecha fin"
-          name="due_date"
-          defaultValue={defaultValues?.due_date}
-          className="w-full max-w-56"
-        />
-        <DatePickerField
-          icon={Flag}
-          label="Fecha compromiso"
-          name="commitment_date"
-          defaultValue={defaultValues?.commitment_date}
-          className="w-full max-w-56"
-        />
-      </div>
+      <TaskPlanningFields
+        startDate={defaultValues?.start_date}
+        dueDate={defaultValues?.due_date}
+        commitmentDate={defaultValues?.commitment_date}
+      />
     </div>
   );
 }
