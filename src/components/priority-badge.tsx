@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { PRIORITY_LABELS, type TaskPriority } from "@/lib/types";
 
-const PRIORITY_CLASSES: Record<TaskPriority, string> = {
+export const PRIORITY_CLASSES: Record<TaskPriority, string> = {
   low: "bg-priority-low/10 border-priority-low/30 text-priority-low",
   medium: "bg-priority-medium/10 border-priority-medium/30 text-priority-medium",
   high: "bg-priority-high/10 border-priority-high/30 text-priority-high",

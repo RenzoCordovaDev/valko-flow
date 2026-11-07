@@ -39,8 +39,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { TaskFormFields } from "@/components/task-form-fields";
 import { MemberTagPicker } from "@/components/member-picker";
 import { StatusBadge } from "@/components/status-badge";
-import { PriorityBadge } from "@/components/priority-badge";
-import { CriticalityBadge } from "@/components/criticality-badge";
+import { PRIORITY_CLASSES } from "@/components/priority-badge";
+import { CRITICALITY_CLASSES } from "@/components/criticality-badge";
 import { createClient } from "@/lib/supabase/client";
 import {
   updateTask,
@@ -60,6 +60,8 @@ import {
 import { formatProjectActivity } from "@/lib/format-activity";
 import { formatTaskDate, getTaskDateChips, type DateChipTone } from "@/lib/task-date-context";
 import {
+  CRITICALITY_LABELS,
+  PRIORITY_LABELS,
   STATUS_LABELS,
   type ChecklistItem,
   type Profile,
@@ -98,7 +100,6 @@ const CHIP_TONE_CLASSES: Record<DateChipTone, string> = {
   danger: "bg-priority-urgent/10 text-priority-urgent",
   warning: "bg-status-blocked-bg text-status-blocked-text",
   info: "bg-brand-subtle text-brand",
-  muted: "bg-surface-secondary text-text-muted",
 };
 
 function initialOf(profile: Profile | null | undefined) {
@@ -111,15 +112,6 @@ function linkDomain(url: string) {
   } catch {
     return url;
   }
-}
-
-function PropertyTile({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface-secondary/50 px-3 py-2.5">
-      <span className="text-caption text-text-muted">{label}</span>
-      {children}
-    </div>
-  );
 }
 
 function DateTile({
@@ -536,13 +528,16 @@ export function TaskDetailSheet({
   const checklistTotal = checklistItems.length;
   const checklistPct = checklistTotal > 0 ? Math.round((checklistDone / checklistTotal) * 100) : 0;
   const dateChips = getTaskDateChips(task);
+  const showPlanning = Boolean(
+    dateChips.length || task.start_date || task.due_date || task.commitment_date
+  );
   const statusLabel = statusLabels?.[task.status] ?? STATUS_LABELS[task.status];
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         showCloseButton={false}
-        className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-lg"
+        className="flex flex-col gap-0 overflow-hidden p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-5xl"
       >
         <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-border bg-surface px-5 pt-5 pb-4">
           <div className="flex items-center justify-between gap-2">
@@ -594,8 +589,32 @@ export function TaskDetailSheet({
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                <PriorityBadge priority={task.priority} />
-                <CriticalityBadge criticality={task.criticality} />
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                    PRIORITY_CLASSES[task.priority]
+                  )}
+                >
+                  <span
+                    className="size-1.5 rounded-full"
+                    style={{ backgroundColor: "currentColor" }}
+                    aria-hidden="true"
+                  />
+                  Prioridad {PRIORITY_LABELS[task.priority]}
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                    CRITICALITY_CLASSES[task.criticality]
+                  )}
+                >
+                  <span
+                    className="size-1.5 rounded-full"
+                    style={{ backgroundColor: "currentColor" }}
+                    aria-hidden="true"
+                  />
+                  Criticidad {CRITICALITY_LABELS[task.criticality]}
+                </span>
               </div>
             </div>
           )}
@@ -603,87 +622,19 @@ export function TaskDetailSheet({
 
         <div className="flex-1 overflow-y-auto">
           <div className="flex flex-col gap-6 px-5 py-5">
-            {isEditing ? (
-              <form
-                id="task-edit-form"
-                key={`${task.id}-${task.updated_at}`}
-                action={handleUpdate}
-                onChange={() => setDirty(true)}
-                onInput={() => setDirty(true)}
-                className="flex flex-col gap-4"
-              >
-                <TaskFormFields
-                  projectId={projectId}
-                  assigneeProfile={task.assignee}
-                  defaultValues={task}
-                  statusLabels={statusLabels}
-                />
-              </form>
-            ) : (
-              <>
-                <section className="flex flex-col gap-3">
-                  <h3 className="text-caption font-semibold text-text-muted uppercase tracking-wide">
-                    Propiedades
-                  </h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    <PropertyTile label="Estado">
-                      <StatusBadge status={task.status} label={statusLabel} variant="dot" />
-                    </PropertyTile>
-                    <PropertyTile label="Prioridad">
-                      <PriorityBadge priority={task.priority} />
-                    </PropertyTile>
-                    <PropertyTile label="Criticidad">
-                      <CriticalityBadge criticality={task.criticality} />
-                    </PropertyTile>
-                  </div>
-                </section>
-
-                <section className="flex flex-col gap-3">
-                  <h3 className="text-caption font-semibold text-text-muted uppercase tracking-wide">
-                    Planificación
-                  </h3>
-                  {dateChips.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {dateChips.map((chip) => (
-                        <span
-                          key={chip.label}
-                          className={cn(
-                            "rounded-full px-2.5 py-1 text-caption font-medium",
-                            CHIP_TONE_CLASSES[chip.tone]
-                          )}
-                        >
-                          {chip.label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="grid grid-cols-2 gap-2">
-                    <DateTile icon={CalendarDays} label="Fecha inicio" value={formatTaskDate(task.start_date)} />
-                    <DateTile icon={CalendarCheck} label="Fecha fin" value={formatTaskDate(task.due_date)} />
-                  </div>
-                  <DateTile icon={Flag} label="Fecha compromiso" value={formatTaskDate(task.commitment_date)} />
-                </section>
-              </>
-            )}
-
-            {error && <p className="text-small text-priority-urgent">{error}</p>}
-
-            <Separator />
-
             <section className="flex flex-col gap-3">
-              <h3 className="text-caption font-semibold text-text-muted uppercase tracking-wide">
-                Responsable y colaboradores
-              </h3>
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary/50 px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <Avatar>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary/50 px-4 py-3.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar size="lg" className="size-14">
                     {task.assignee?.avatar_url && (
                       <AvatarImage src={task.assignee.avatar_url} alt="" />
                     )}
-                    <AvatarFallback>{initialOf(task.assignee)}</AvatarFallback>
+                    <AvatarFallback className="text-base font-semibold">
+                      {initialOf(task.assignee)}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-small font-medium text-text-primary">
+                    <span className="truncate text-h3 font-semibold text-text-primary">
                       {task.assignee?.full_name || task.assignee?.email || "Sin asignar"}
                     </span>
                     <span className="text-caption text-text-muted">Responsable principal</span>
@@ -709,6 +660,64 @@ export function TaskDetailSheet({
                 />
               </div>
             </section>
+
+            {(isEditing || showPlanning) && <Separator />}
+
+            {isEditing ? (
+              <form
+                id="task-edit-form"
+                key={`${task.id}-${task.updated_at}`}
+                action={handleUpdate}
+                onChange={() => setDirty(true)}
+                onInput={() => setDirty(true)}
+                className="flex flex-col gap-4"
+              >
+                <TaskFormFields
+                  projectId={projectId}
+                  assigneeProfile={task.assignee}
+                  defaultValues={task}
+                  statusLabels={statusLabels}
+                />
+              </form>
+            ) : (
+              showPlanning && (
+                <section className="flex flex-col gap-3">
+                  <h3 className="text-caption font-semibold text-text-muted uppercase tracking-wide">
+                    Planificación
+                  </h3>
+                  {dateChips.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {dateChips.map((chip) => (
+                        <span
+                          key={chip.label}
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-caption font-medium",
+                            CHIP_TONE_CLASSES[chip.tone]
+                          )}
+                        >
+                          {chip.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {(task.start_date || task.due_date) && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {task.start_date && (
+                        <DateTile icon={CalendarDays} label="Fecha inicio" value={formatTaskDate(task.start_date)} />
+                      )}
+                      {task.due_date && (
+                        <DateTile icon={CalendarCheck} label="Fecha fin" value={formatTaskDate(task.due_date)} />
+                      )}
+                    </div>
+                  )}
+                  {task.commitment_date && (
+                    <DateTile icon={Flag} label="Fecha compromiso" value={formatTaskDate(task.commitment_date)} />
+                  )}
+                </section>
+              )
+            )}
+
+            {error && <p className="text-small text-priority-urgent">{error}</p>}
 
             <Separator />
 

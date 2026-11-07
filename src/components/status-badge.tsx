@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { STATUS_LABELS, type TaskStatus } from "@/lib/types";
 import { STATUS_ACCENT_BG } from "@/lib/status-colors";
 
-const STATUS_CLASSES: Record<TaskStatus, string> = {
+export const STATUS_CLASSES: Record<TaskStatus, string> = {
   new: "bg-status-new-bg border-status-new-border text-status-new-text",
   in_progress:
     "bg-status-progress-bg border-status-progress-border text-status-progress-text",

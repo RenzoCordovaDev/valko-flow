@@ -1,6 +1,6 @@
 import type { TaskStatus } from "@/lib/types";
 
-export type DateChipTone = "danger" | "warning" | "info" | "muted";
+export type DateChipTone = "danger" | "warning" | "info";
 
 export interface DateContextChip {
   label: string;
@@ -46,10 +46,6 @@ export function getTaskDateChips(task: {
   if (task.start_date && !isClosed) {
     const diff = daysBetween(parseDateOnly(task.start_date), today);
     if (diff === 1) chips.push({ label: "Empieza mañana", tone: "info" });
-  }
-
-  if (!task.commitment_date) {
-    chips.push({ label: "Sin fecha de compromiso", tone: "muted" });
   }
 
   return chips;

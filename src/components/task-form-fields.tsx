@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { CalendarCheck, CalendarDays, Flag, type LucideIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MemberCombobox } from "@/components/member-picker";
+import { STATUS_CLASSES } from "@/components/status-badge";
+import { PRIORITY_CLASSES } from "@/components/priority-badge";
+import { CRITICALITY_CLASSES } from "@/components/criticality-badge";
 import {
   TASK_STATUSES,
   TASK_PRIORITIES,
@@ -16,9 +21,60 @@ import {
   STATUS_LABELS,
   PRIORITY_LABELS,
   CRITICALITY_LABELS,
+  type TaskCriticality,
+  type TaskPriority,
+  type TaskStatus,
   type Profile,
   type Task,
 } from "@/lib/types";
+import { cn } from "cn";
+
+// Convierte cada select en un selector con el mismo color que su badge de
+// solo-lectura (punto + fondo tintado), en vez del <select> plano genérico.
+function ColoredSelectTrigger({
+  id,
+  colorClass,
+  className,
+}: {
+  id: string;
+  colorClass: string;
+  className?: string;
+}) {
+  return (
+    <SelectTrigger id={id} className={cn("w-full rounded-full border px-3", colorClass, className)}>
+      <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: "currentColor" }} />
+      <SelectValue />
+    </SelectTrigger>
+  );
+}
+
+function DateField({
+  icon: Icon,
+  label,
+  name,
+  defaultValue,
+}: {
+  icon: LucideIcon;
+  label: string;
+  name: string;
+  defaultValue?: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface-secondary/50 px-3 py-2">
+      <Label htmlFor={name} className="flex items-center gap-1.5 text-caption text-text-muted">
+        <Icon className="size-3.5" />
+        {label}
+      </Label>
+      <Input
+        id={name}
+        name={name}
+        type="date"
+        defaultValue={defaultValue ?? ""}
+        className="h-7 border-none bg-transparent p-0 text-small shadow-none focus-visible:ring-0"
+      />
+    </div>
+  );
+}
 
 export function TaskFormFields({
   projectId,
@@ -35,6 +91,12 @@ export function TaskFormFields({
   // Permite mostrar las etiquetas de estado renombradas por el proyecto.
   statusLabels?: Record<string, string>;
 }) {
+  const [status, setStatus] = useState<TaskStatus>(defaultValues?.status ?? "new");
+  const [priority, setPriority] = useState<TaskPriority>(defaultValues?.priority ?? "medium");
+  const [criticality, setCriticality] = useState<TaskCriticality>(
+    defaultValues?.criticality ?? "medium"
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
@@ -58,11 +120,10 @@ export function TaskFormFields({
           <Select
             name="status"
             items={statusLabels}
-            defaultValue={defaultValues?.status ?? "new"}
+            value={status}
+            onValueChange={(value) => setStatus(value as TaskStatus)}
           >
-            <SelectTrigger id="status" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
+            <ColoredSelectTrigger id="status" colorClass={STATUS_CLASSES[status]} />
             <SelectContent>
               {TASK_STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
@@ -78,11 +139,10 @@ export function TaskFormFields({
           <Select
             name="priority"
             items={PRIORITY_LABELS}
-            defaultValue={defaultValues?.priority ?? "medium"}
+            value={priority}
+            onValueChange={(value) => setPriority(value as TaskPriority)}
           >
-            <SelectTrigger id="priority" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
+            <ColoredSelectTrigger id="priority" colorClass={PRIORITY_CLASSES[priority]} />
             <SelectContent>
               {TASK_PRIORITIES.map((p) => (
                 <SelectItem key={p} value={p}>
@@ -98,11 +158,10 @@ export function TaskFormFields({
           <Select
             name="criticality"
             items={CRITICALITY_LABELS}
-            defaultValue={defaultValues?.criticality ?? "medium"}
+            value={criticality}
+            onValueChange={(value) => setCriticality(value as TaskCriticality)}
           >
-            <SelectTrigger id="criticality" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
+            <ColoredSelectTrigger id="criticality" colorClass={CRITICALITY_CLASSES[criticality]} />
             <SelectContent>
               {TASK_CRITICALITIES.map((c) => (
                 <SelectItem key={c} value={c}>
@@ -124,34 +183,27 @@ export function TaskFormFields({
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="start_date">Fecha inicio</Label>
-          <Input
-            id="start_date"
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3">
+          <DateField
+            icon={CalendarDays}
+            label="Fecha inicio"
             name="start_date"
-            type="date"
-            defaultValue={defaultValues?.start_date ?? ""}
+            defaultValue={defaultValues?.start_date}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="due_date">Fecha fin</Label>
-          <Input
-            id="due_date"
+          <DateField
+            icon={CalendarCheck}
+            label="Fecha fin"
             name="due_date"
-            type="date"
-            defaultValue={defaultValues?.due_date ?? ""}
+            defaultValue={defaultValues?.due_date}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="commitment_date">Fecha compromiso</Label>
-          <Input
-            id="commitment_date"
-            name="commitment_date"
-            type="date"
-            defaultValue={defaultValues?.commitment_date ?? ""}
-          />
-        </div>
+        <DateField
+          icon={Flag}
+          label="Fecha compromiso"
+          name="commitment_date"
+          defaultValue={defaultValues?.commitment_date}
+        />
       </div>
     </div>
   );

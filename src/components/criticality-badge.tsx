@@ -4,7 +4,7 @@ import { CRITICALITY_LABELS, type TaskCriticality } from "@/lib/types";
 // Reutiliza la misma escala de 4 niveles de color que PriorityBadge (ambas
 // son severidades baja/media/alta/crítica): evita inventar una segunda
 // paleta para un concepto equivalente.
-const CRITICALITY_CLASSES: Record<TaskCriticality, string> = {
+export const CRITICALITY_CLASSES: Record<TaskCriticality, string> = {
   low: "bg-priority-low/10 border-priority-low/30 text-priority-low",
   medium: "bg-priority-medium/10 border-priority-medium/30 text-priority-medium",
   high: "bg-priority-high/10 border-priority-high/30 text-priority-high",
