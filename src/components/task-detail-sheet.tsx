@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Flag,
   Link2,
+  Loader2,
   MoreVertical,
   Pencil,
   PlusCircle,
@@ -38,9 +39,9 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { TaskFormFields } from "@/components/task-form-fields";
 import { MemberTagPicker } from "@/components/member-picker";
-import { StatusBadge } from "@/components/status-badge";
-import { PRIORITY_CLASSES } from "@/components/priority-badge";
-import { CRITICALITY_CLASSES } from "@/components/criticality-badge";
+import { STATUS_ACCENT_BG } from "@/lib/status-colors";
+import { PRIORITY_DOT_CLASSES } from "@/components/priority-badge";
+import { CRITICALITY_DOT_CLASSES } from "@/components/criticality-badge";
 import { createClient } from "@/lib/supabase/client";
 import {
   updateTask,
@@ -236,8 +237,8 @@ function TaskLinkRow({
         action={onSave}
         className="flex flex-col gap-2 rounded-lg border border-brand/40 bg-surface px-2.5 py-2 sm:flex-row sm:items-center"
       >
-        <Input name="url" defaultValue={link.url} required autoFocus className="h-8 flex-1" />
-        <Input name="label" defaultValue={link.label ?? ""} placeholder="Etiqueta" className="h-8 sm:w-28" />
+        <Input name="url" defaultValue={link.url} required autoFocus className="h-8 flex-[3]" />
+        <Input name="label" defaultValue={link.label ?? ""} placeholder="Etiqueta" className="h-8 flex-[2]" />
         <div className="flex shrink-0 gap-2">
           <Button type="submit" size="sm">
             Guardar
@@ -326,6 +327,9 @@ export function TaskDetailSheet({
   const [historyOpen, setHistoryOpen] = useState(true);
   const [editingLinkId, setEditingLinkId] = useState<string | null>(null);
   const [editingChecklistId, setEditingChecklistId] = useState<string | null>(null);
+  const [addingChecklist, setAddingChecklist] = useState(false);
+  const [addingLink, setAddingLink] = useState(false);
+  const [addingComment, setAddingComment] = useState(false);
 
   // Al cambiar de tarea (no en cada refetch de la misma tarea) vuelve al
   // modo vista: evita que una actualización en vivo (realtime) saque al
@@ -338,6 +342,27 @@ export function TaskDetailSheet({
     setDirty(false);
     setEditingLinkId(null);
     setEditingChecklistId(null);
+    setAddingChecklist(false);
+    setAddingLink(false);
+    setAddingComment(false);
+  }
+
+  // El botón de "Añadir" muestra el loader hasta que el ítem realmente
+  // aparece en los datos del padre (no solo hasta que el insert responde),
+  // para que no haya un hueco entre "dejó de girar" y "ya lo veo en la lista".
+  // Se compara en el render (no en un efecto), mismo patrón que arriba.
+  const [syncedChecklistItems, setSyncedChecklistItems] = useState(
+    task?.task_checklist_items ?? null
+  );
+  if (task && task.task_checklist_items !== syncedChecklistItems) {
+    setSyncedChecklistItems(task.task_checklist_items);
+    setAddingChecklist(false);
+  }
+
+  const [syncedTaskLinks, setSyncedTaskLinks] = useState(task?.task_links ?? null);
+  if (task && task.task_links !== syncedTaskLinks) {
+    setSyncedTaskLinks(task.task_links);
+    setAddingLink(false);
   }
 
   useEffect(() => {
@@ -387,6 +412,7 @@ export function TaskDetailSheet({
       .then(({ data }) => {
         if (cancelled || !data) return;
         setComments(data);
+        setAddingComment(false);
         const ids = [...new Set(data.map((c) => c.author_id).filter(Boolean))] as string[];
         if (ids.length) {
           supabase
@@ -442,11 +468,13 @@ export function TaskDetailSheet({
   }
 
   function handleAddLink(formData: FormData) {
+    setAddingLink(true);
     startTransition(async () => {
       try {
         await addTaskLink(task!.id, projectId, formData);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
+        setAddingLink(false);
       }
     });
   }
@@ -478,11 +506,13 @@ export function TaskDetailSheet({
 
   function handleAddChecklistItem(formData: FormData) {
     const content = String(formData.get("content") ?? "");
+    setAddingChecklist(true);
     startTransition(async () => {
       try {
         await addChecklistItem(task!.id, projectId, content);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
+        setAddingChecklist(false);
       }
     });
   }
@@ -508,11 +538,13 @@ export function TaskDetailSheet({
 
   function handleAddComment(formData: FormData) {
     const content = String(formData.get("content") ?? "");
+    setAddingComment(true);
     startTransition(async () => {
       try {
         await addTaskComment(task!.id, projectId, content);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error inesperado.");
+        setAddingComment(false);
       }
     });
   }
@@ -581,36 +613,30 @@ export function TaskDetailSheet({
 
           {!isEditing && (
             <div className="flex flex-col gap-2">
-              <StatusBadge status={task.status} label={statusLabel} />
               <h2 className="text-h2 font-semibold break-words text-text-primary">{task.title}</h2>
               {task.description && (
                 <p className="whitespace-pre-wrap text-small text-text-secondary">
                   {task.description}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                    PRIORITY_CLASSES[task.priority]
-                  )}
-                >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-small font-medium text-text-secondary">
                   <span
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: "currentColor" }}
+                    className={cn("size-1.5 shrink-0 rounded-full", STATUS_ACCENT_BG[task.status])}
+                    aria-hidden="true"
+                  />
+                  {statusLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-small font-medium text-text-secondary">
+                  <span
+                    className={cn("size-1.5 shrink-0 rounded-full", PRIORITY_DOT_CLASSES[task.priority])}
                     aria-hidden="true"
                   />
                   Prioridad {PRIORITY_LABELS[task.priority]}
                 </span>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                    CRITICALITY_CLASSES[task.criticality]
-                  )}
-                >
+                <span className="inline-flex items-center gap-1.5 text-small font-medium text-text-secondary">
                   <span
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: "currentColor" }}
+                    className={cn("size-1.5 shrink-0 rounded-full", CRITICALITY_DOT_CLASSES[task.criticality])}
                     aria-hidden="true"
                   />
                   Criticidad {CRITICALITY_LABELS[task.criticality]}
@@ -759,7 +785,8 @@ export function TaskDetailSheet({
               </div>
               <form action={handleAddChecklistItem} className="flex gap-2">
                 <Input name="content" placeholder="Nuevo ítem..." required className="flex-1" />
-                <Button type="submit" variant="outline" size="sm">
+                <Button type="submit" variant="outline" size="sm" disabled={addingChecklist}>
+                  {addingChecklist && <Loader2 className="size-3.5 animate-spin" />}
                   Añadir
                 </Button>
               </form>
@@ -788,9 +815,10 @@ export function TaskDetailSheet({
                 )}
               </div>
               <form action={handleAddLink} className="flex gap-2">
-                <Input name="url" placeholder="https://..." required className="flex-1" />
-                <Input name="label" placeholder="Etiqueta" className="w-28" />
-                <Button type="submit" variant="outline" size="sm">
+                <Input name="url" placeholder="https://..." required className="flex-[3]" />
+                <Input name="label" placeholder="Etiqueta" className="flex-[2]" />
+                <Button type="submit" variant="outline" size="sm" disabled={addingLink}>
+                  {addingLink && <Loader2 className="size-3.5 animate-spin" />}
                   Añadir
                 </Button>
               </form>
@@ -809,7 +837,8 @@ export function TaskDetailSheet({
                   required
                   className="border-none bg-transparent px-0.5 shadow-none focus-visible:ring-0"
                 />
-                <Button type="submit" variant="default" size="sm" className="self-end">
+                <Button type="submit" variant="default" size="sm" className="self-end" disabled={addingComment}>
+                  {addingComment && <Loader2 className="size-3.5 animate-spin" />}
                   Comentar
                 </Button>
               </form>

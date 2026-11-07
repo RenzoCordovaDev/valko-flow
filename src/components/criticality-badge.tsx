@@ -11,6 +11,15 @@ export const CRITICALITY_CLASSES: Record<TaskCriticality, string> = {
   critical: "bg-priority-urgent/10 border-priority-urgent/30 text-priority-urgent",
 };
 
+// Solo el color del punto (sin fondo ni borde), para contextos donde el
+// valor se lee junto a otros como texto plano con un punto de referencia.
+export const CRITICALITY_DOT_CLASSES: Record<TaskCriticality, string> = {
+  low: "bg-priority-low",
+  medium: "bg-priority-medium",
+  high: "bg-priority-high",
+  critical: "bg-priority-urgent",
+};
+
 export function CriticalityBadge({
   criticality,
   className,

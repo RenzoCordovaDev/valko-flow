@@ -8,6 +8,15 @@ export const PRIORITY_CLASSES: Record<TaskPriority, string> = {
   urgent: "bg-priority-urgent/10 border-priority-urgent/30 text-priority-urgent",
 };
 
+// Solo el color del punto (sin fondo ni borde), para contextos donde el
+// valor se lee junto a otros como texto plano con un punto de referencia.
+export const PRIORITY_DOT_CLASSES: Record<TaskPriority, string> = {
+  low: "bg-priority-low",
+  medium: "bg-priority-medium",
+  high: "bg-priority-high",
+  urgent: "bg-priority-urgent",
+};
+
 export function PriorityBadge({
   priority,
   className,
