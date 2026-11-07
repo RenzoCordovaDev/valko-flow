@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { CalendarCheck, CalendarDays, Flag, type LucideIcon } from "lucide-react";
+import { CalendarCheck, CalendarDays, Flag } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ValueSelect } from "@/components/value-select";
+import { DatePickerField } from "@/components/date-picker-field";
 import { MemberCombobox } from "@/components/member-picker";
 import { STATUS_CLASSES } from "@/components/status-badge";
 import { PRIORITY_CLASSES, PRIORITY_DOT_CLASSES } from "@/components/priority-badge";
@@ -22,34 +23,6 @@ import {
   type Profile,
   type Task,
 } from "@/lib/types";
-
-function DateField({
-  icon: Icon,
-  label,
-  name,
-  defaultValue,
-}: {
-  icon: LucideIcon;
-  label: string;
-  name: string;
-  defaultValue?: string | null;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface-secondary/50 px-3 py-2">
-      <Label htmlFor={name} className="flex items-center gap-1.5 text-caption text-text-muted">
-        <Icon className="size-3.5" />
-        {label}
-      </Label>
-      <Input
-        id={name}
-        name={name}
-        type="date"
-        defaultValue={defaultValue ?? ""}
-        className="h-7 border-none bg-transparent p-0 text-small shadow-none focus-visible:ring-0"
-      />
-    </div>
-  );
-}
 
 export function TaskFormFields({
   projectId,
@@ -149,26 +122,27 @@ export function TaskFormFields({
         />
       </div>
 
-      <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <DateField
-            icon={CalendarDays}
-            label="Fecha inicio"
-            name="start_date"
-            defaultValue={defaultValues?.start_date}
-          />
-          <DateField
-            icon={CalendarCheck}
-            label="Fecha fin"
-            name="due_date"
-            defaultValue={defaultValues?.due_date}
-          />
-        </div>
-        <DateField
+      <div className="flex flex-wrap gap-3">
+        <DatePickerField
+          icon={CalendarDays}
+          label="Fecha inicio"
+          name="start_date"
+          defaultValue={defaultValues?.start_date}
+          className="w-full max-w-56"
+        />
+        <DatePickerField
+          icon={CalendarCheck}
+          label="Fecha fin"
+          name="due_date"
+          defaultValue={defaultValues?.due_date}
+          className="w-full max-w-56"
+        />
+        <DatePickerField
           icon={Flag}
           label="Fecha compromiso"
           name="commitment_date"
           defaultValue={defaultValues?.commitment_date}
+          className="w-full max-w-56"
         />
       </div>
     </div>
