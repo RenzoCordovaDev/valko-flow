@@ -193,6 +193,43 @@ export async function removeChecklistItem(itemId: string, projectId: string) {
   revalidatePath(`/projects/${projectId}`);
 }
 
+export async function addTaskComment(taskId: string, projectId: string, content: string) {
+  const trimmed = content.trim();
+  if (!trimmed) {
+    throw new Error("El comentario no puede estar vacío.");
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("No autenticado.");
+  }
+
+  const { error } = await supabase
+    .from("task_comments")
+    .insert({ task_id: taskId, author_id: user.id, content: trimmed });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
+export async function removeTaskComment(commentId: string, projectId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_comments").delete().eq("id", commentId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+}
+
 export async function tagTaskMember(taskId: string, projectId: string, userId: string) {
   const supabase = await createClient();
   const {

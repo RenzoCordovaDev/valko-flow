@@ -8,10 +8,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { TaskFormFields } from "@/components/task-form-fields";
 import { MemberTagPicker } from "@/components/member-picker";
 import { createClient } from "@/lib/supabase/client";
@@ -23,10 +25,13 @@ import {
   addChecklistItem,
   toggleChecklistItem,
   removeChecklistItem,
+  addTaskComment,
+  removeTaskComment,
   tagTaskMember,
   untagTaskMember,
 } from "@/lib/actions/tasks";
-import type { TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
+import { formatProjectActivity } from "@/lib/format-activity";
+import type { Profile, TaskComment, TaskHistoryEntry, TaskWithRelations } from "@/lib/types";
 import { cn } from "cn";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -58,11 +63,18 @@ export function TaskDetailSheet({
   const [pending, startTransition] = useTransition();
   const [history, setHistory] = useState<TaskHistoryEntry[]>([]);
   const [profileNames, setProfileNames] = useState<Record<string, string>>({});
+  const [comments, setComments] = useState<TaskComment[]>([]);
+  const [commentProfiles, setCommentProfiles] = useState<Record<string, Profile>>({});
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !task) return;
     let cancelled = false;
     const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (!cancelled) setCurrentUserId(data.user?.id ?? null);
+    });
 
     supabase
       .from("task_history")
@@ -90,6 +102,27 @@ export function TaskDetailSheet({
                   profilesData.map((p) => [p.id, p.full_name || p.email || "—"])
                 )
               );
+            });
+        }
+      });
+
+    supabase
+      .from("task_comments")
+      .select("id, task_id, author_id, content, created_at")
+      .eq("task_id", task.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setComments(data);
+        const ids = [...new Set(data.map((c) => c.author_id).filter(Boolean))] as string[];
+        if (ids.length) {
+          supabase
+            .from("profiles")
+            .select("id, full_name, email, avatar_url")
+            .in("id", ids)
+            .then(({ data: profilesData }) => {
+              if (cancelled || !profilesData) return;
+              setCommentProfiles(Object.fromEntries(profilesData.map((p) => [p.id, p])));
             });
         }
       });
@@ -161,6 +194,21 @@ export function TaskDetailSheet({
 
   function handleRemoveChecklistItem(itemId: string) {
     startTransition(() => removeChecklistItem(itemId, projectId));
+  }
+
+  function handleAddComment(formData: FormData) {
+    const content = String(formData.get("content") ?? "");
+    startTransition(async () => {
+      try {
+        await addTaskComment(task!.id, projectId, content);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error inesperado.");
+      }
+    });
+  }
+
+  function handleRemoveComment(commentId: string) {
+    startTransition(() => removeTaskComment(commentId, projectId));
   }
 
   return (
@@ -293,6 +341,66 @@ export function TaskDetailSheet({
               onRemove={handleUntagMember}
               scope={{ projectId }}
             />
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-3">
+            <p className="text-body-strong text-text-primary">Comentarios</p>
+            <form action={handleAddComment} className="flex flex-col gap-2">
+              <Textarea name="content" placeholder="Escribí un comentario..." required />
+              <Button type="submit" variant="outline" size="sm" className="self-end">
+                Comentar
+              </Button>
+            </form>
+            {comments.length === 0 ? (
+              <p className="text-small text-text-muted">Sin comentarios todavía.</p>
+            ) : (
+              <ol className="flex flex-col">
+                {comments.map((comment, i) => {
+                  const isLast = i === comments.length - 1;
+                  const profile = comment.author_id ? commentProfiles[comment.author_id] : null;
+                  const authorLabel = profile?.full_name || profile?.email || "—";
+                  return (
+                    <li key={comment.id} className={cn("flex gap-3", !isLast && "pb-4")}>
+                      <span className="w-16 shrink-0 pt-1 text-right text-caption text-text-muted">
+                        {formatProjectActivity(new Date(comment.created_at))}
+                      </span>
+                      <div className="flex flex-col items-center">
+                        <span className="mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-brand bg-surface" />
+                        {!isLast && <span className="w-px flex-1 bg-border" />}
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <Avatar size="sm">
+                              {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt="" />}
+                              <AvatarFallback>{authorLabel.charAt(0).toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <span className="truncate text-small font-medium text-text-primary">
+                              {authorLabel}
+                            </span>
+                          </div>
+                          {comment.author_id === currentUserId && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveComment(comment.id)}
+                              className="shrink-0 text-text-muted hover:text-priority-urgent"
+                              aria-label="Eliminar comentario"
+                            >
+                              <X className="size-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <p className="whitespace-pre-wrap break-words text-small text-text-primary">
+                          {comment.content}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
           </div>
 
           <Separator />

@@ -186,6 +186,14 @@ export interface Note {
   updated_at: string;
 }
 
+export interface TaskComment {
+  id: string;
+  task_id: string;
+  author_id: string | null;
+  content: string;
+  created_at: string;
+}
+
 export interface TaskHistoryEntry {
   id: string;
   task_id: string;
