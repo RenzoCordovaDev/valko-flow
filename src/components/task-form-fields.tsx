@@ -3,17 +3,12 @@ import { CalendarCheck, CalendarDays, Flag, type LucideIcon } from "lucide-react
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ValueSelect } from "@/components/value-select";
 import { MemberCombobox } from "@/components/member-picker";
 import { STATUS_CLASSES } from "@/components/status-badge";
-import { PRIORITY_CLASSES } from "@/components/priority-badge";
-import { CRITICALITY_CLASSES } from "@/components/criticality-badge";
+import { PRIORITY_CLASSES, PRIORITY_DOT_CLASSES } from "@/components/priority-badge";
+import { CRITICALITY_CLASSES, CRITICALITY_DOT_CLASSES } from "@/components/criticality-badge";
+import { STATUS_ACCENT_BG } from "@/lib/status-colors";
 import {
   TASK_STATUSES,
   TASK_PRIORITIES,
@@ -27,26 +22,6 @@ import {
   type Profile,
   type Task,
 } from "@/lib/types";
-import { cn } from "cn";
-
-// Convierte cada select en un selector con el mismo color que su badge de
-// solo-lectura (punto + fondo tintado), en vez del <select> plano genérico.
-function ColoredSelectTrigger({
-  id,
-  colorClass,
-  className,
-}: {
-  id: string;
-  colorClass: string;
-  className?: string;
-}) {
-  return (
-    <SelectTrigger id={id} className={cn("w-full rounded-full border px-3", colorClass, className)}>
-      <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: "currentColor" }} />
-      <SelectValue />
-    </SelectTrigger>
-  );
-}
 
 function DateField({
   icon: Icon,
@@ -117,59 +92,50 @@ export function TaskFormFields({
       <div className="grid grid-cols-3 gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="status">Estado</Label>
-          <Select
+          <ValueSelect
+            id="status"
             name="status"
-            items={statusLabels}
             value={status}
             onValueChange={(value) => setStatus(value as TaskStatus)}
-          >
-            <ColoredSelectTrigger id="status" colorClass={STATUS_CLASSES[status]} />
-            <SelectContent>
-              {TASK_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {statusLabels[s]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            triggerClassName={STATUS_CLASSES[status]}
+            options={TASK_STATUSES.map((s) => ({
+              value: s,
+              label: statusLabels[s],
+              dotClassName: STATUS_ACCENT_BG[s],
+            }))}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="priority">Prioridad</Label>
-          <Select
+          <ValueSelect
+            id="priority"
             name="priority"
-            items={PRIORITY_LABELS}
             value={priority}
             onValueChange={(value) => setPriority(value as TaskPriority)}
-          >
-            <ColoredSelectTrigger id="priority" colorClass={PRIORITY_CLASSES[priority]} />
-            <SelectContent>
-              {TASK_PRIORITIES.map((p) => (
-                <SelectItem key={p} value={p}>
-                  {PRIORITY_LABELS[p]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            triggerClassName={PRIORITY_CLASSES[priority]}
+            options={TASK_PRIORITIES.map((p) => ({
+              value: p,
+              label: PRIORITY_LABELS[p],
+              dotClassName: PRIORITY_DOT_CLASSES[p],
+            }))}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="criticality">Criticidad</Label>
-          <Select
+          <ValueSelect
+            id="criticality"
             name="criticality"
-            items={CRITICALITY_LABELS}
             value={criticality}
             onValueChange={(value) => setCriticality(value as TaskCriticality)}
-          >
-            <ColoredSelectTrigger id="criticality" colorClass={CRITICALITY_CLASSES[criticality]} />
-            <SelectContent>
-              {TASK_CRITICALITIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {CRITICALITY_LABELS[c]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            triggerClassName={CRITICALITY_CLASSES[criticality]}
+            options={TASK_CRITICALITIES.map((c) => ({
+              value: c,
+              label: CRITICALITY_LABELS[c],
+              dotClassName: CRITICALITY_DOT_CLASSES[c],
+            }))}
+          />
         </div>
       </div>
 
